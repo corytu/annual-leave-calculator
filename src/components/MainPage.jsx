@@ -211,7 +211,7 @@ export default function MainPage({
 
       {/* ── Period tabs ──────────────────────────────────────────────────── */}
       <div data-testid="period-tabs" className="flex border-b border-stone-200 gap-0 overflow-x-auto whitespace-nowrap">
-        {[...periods].reverse().map(p => (
+        {periods.toReversed().map(p => (
           <TabButton
             key={p.milestoneMonths}
             active={p.milestoneMonths === activePeriod.milestoneMonths}
