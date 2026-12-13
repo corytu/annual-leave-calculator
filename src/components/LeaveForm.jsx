@@ -169,8 +169,8 @@ export default function LeaveForm({
         </p>
       ) : (
         <div className="space-y-1">
-          {[...records]
-            .sort((a, b) => a.startDate.localeCompare(b.startDate))
+          {records
+            .toSorted((a, b) => a.startDate.localeCompare(b.startDate))
             .map(record => (
               <RecordRow
                 key={record.id}

@@ -90,7 +90,7 @@ export default function Settings({
   // ── Custom rules helpers ─────────────────────────────────────────────────
 
   function addCustomRule() {
-    const sorted = [...customRules].sort((a, b) => a.months - b.months)
+    const sorted = customRules.toSorted((a, b) => a.months - b.months)
     const lastMonths = sorted.length > 0 ? Number(sorted[sorted.length - 1].months) || 0 : 0
     const newId = uuidv4()
     setCustomRules(prev => [
@@ -132,7 +132,7 @@ export default function Settings({
       onboardDate,
       ruleType,
       customRules: ruleType === 'custom'
-        ? [...normalizedRules].sort((a, b) => a.months - b.months)
+        ? normalizedRules.toSorted((a, b) => a.months - b.months)
         : DEFAULT_SETTINGS.customRules,
       allowCarryover,
       customGrowth: ruleType === 'custom'
@@ -183,7 +183,7 @@ export default function Settings({
     setDataActionStep(null)
   }
 
-  const sortedRules = [...customRules].sort((a, b) => a.months - b.months)
+  const sortedRules = customRules.toSorted((a, b) => a.months - b.months)
 
   // Mirrors normalizeCustomThresholds' filter (that helper stays private to
   // leaveCalculations.js) so the growth row's threshold always matches the

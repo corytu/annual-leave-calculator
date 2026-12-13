@@ -23,7 +23,7 @@ export function getLastRuleDays(customRules) {
     months: Number(r.months),
     days: Number(r.days),
   }))
-  const sorted = [...normalizedRules].sort((a, b) => a.months - b.months)
+  const sorted = normalizedRules.toSorted((a, b) => a.months - b.months)
   return getDaysForMilestone(
     Math.max(...sorted.map(r => r.months)), 'custom', customRules
   )

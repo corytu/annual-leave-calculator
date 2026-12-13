@@ -34,7 +34,7 @@ export function buildBackupCsv(settings, records, summary) {
   lines.push('');
   lines.push('請假記錄');
   lines.push('開始日期,天數');
-  const sortedRecords = [...records].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const sortedRecords = records.toSorted((a, b) => a.startDate.localeCompare(b.startDate));
   for (const r of sortedRecords) {
     lines.push(`${r.startDate},${r.days}`);
   }
