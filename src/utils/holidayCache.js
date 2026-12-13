@@ -34,7 +34,7 @@ export async function fetchHolidayYear(
       }
       if (!res.ok) throw new Error(`Unexpected status ${res.status}`)
       const json = await res.json()
-      return { status: 'available', dates: toHolidayDateSet(json) }
+      return { status: 'available', dates: toHolidayDateSet(json, year) }
     } catch (err) {
       lastError = err
     }
@@ -46,14 +46,31 @@ export function defaultSleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function toHolidayDateSet(json) {
+// The body comes from a third-party source and the result is persisted to
+// localStorage, so every holiday date must be a YYYYMMDD string naming a real
+// calendar day in the requested year. That caps what persistHolidayYear can
+// write at 366 short strings per year; anything else rejects the whole body
+// (-> retried, then 'error', never persisted).
+function toHolidayDateSet(json, year) {
   const dates = new Set()
   for (const entry of json) {
     if (!entry.isHoliday) continue
-    const s = entry.date
-    dates.add(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`)
+    const iso = toISOHolidayDate(entry.date, year)
+    if (iso === null) throw new Error('Malformed holiday date in response')
+    dates.add(iso)
   }
   return dates
+}
+
+function toISOHolidayDate(s, year) {
+  if (typeof s !== 'string') return null
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(s)
+  if (!m) return null
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  if (y !== Number(year)) return null
+  const date = new Date(Date.UTC(y, mo - 1, d))
+  if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null
+  return `${m[1]}-${m[2]}-${m[3]}`
 }
 
 export function persistHolidayYear(year, entry) {

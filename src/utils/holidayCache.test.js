@@ -104,6 +104,29 @@ describe('fetchHolidayYear', () => {
     }
   })
 
+  it.each([
+    ['an array-valued date', ['A'.repeat(1000)]],
+    ['a non-string date', 20250101],
+    ['a date not in YYYYMMDD form', '2025-01-01'],
+    ['a date outside the requested year', '20260101'],
+    ['a date that is not a real calendar day', '20250230'],
+  ])('a holiday entry with %s -> error, never available', async (_label, date) => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([
+      { date: '20250101', isHoliday: true },
+      { date, isHoliday: true },
+    ]))
+    const sleep = vi.fn().mockResolvedValue(undefined)
+    const result = await fetchHolidayYear(2025, { fetchImpl, sleep, currentYear: 2025 })
+    expect(result.status).toBe('error')
+    expect(result.dates).toBeUndefined()
+  })
+
+  it('accepts Feb 29 in a leap year', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([{ date: '20240229', isHoliday: true }]))
+    const result = await fetchHolidayYear(2024, { fetchImpl, currentYear: 2025 })
+    expect(result).toEqual({ status: 'available', dates: new Set(['2024-02-29']) })
+  })
+
   it('a non-2xx, non-404 status is treated as a failure that gets retried', async () => {
     const fetchImpl = vi.fn().mockResolvedValue({ status: 500, ok: false })
     const sleep = vi.fn().mockResolvedValue(undefined)
