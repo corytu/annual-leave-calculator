@@ -200,14 +200,14 @@ export default function Settings({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-stone-800">設定</h1>
-        <p className="text-sm text-stone-500 mt-0.5">設定到職日與特休規則</p>
+        <h1 className="text-xl font-bold text-strong">設定</h1>
+        <p className="text-sm text-secondary mt-0.5">設定到職日與特休規則</p>
       </div>
 
       {/* ── 到職日 ──────────────────────────────────────────────────────── */}
       <Section title="到職日">
         <div>
-          <label className="block text-sm font-medium text-stone-700 mb-1">
+          <label className="block text-sm font-medium text-body mb-1">
             到職日期
           </label>
           <input
@@ -216,11 +216,11 @@ export default function Settings({
             disabled={isLocked}
             onChange={e => setOnboardDate(e.target.value)}
             onBlur={() => setTouched(t => ({ ...t, onboardDate: true }))}
-            className="block w-full sm:w-48 rounded-md border border-stone-300 px-3 py-2 text-sm
-                       focus:outline-invisible focus:ring-2 focus:ring-teal-500 focus:border-teal-500
-                       disabled:bg-stone-100 disabled:text-stone-500"
+            className="block w-full sm:w-48 rounded-md border border-input px-3 py-2 text-sm
+                       focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus
+                       disabled:bg-surface-muted disabled:text-secondary"
           />
-          <p className="text-xs text-stone-400 mt-1">
+          <p className="text-xs text-muted mt-1">
             特休年資的計算起點
           </p>
           <FieldWarnings warnings={onboardDateWarnings} />
@@ -250,15 +250,15 @@ export default function Settings({
 
           {/* Labor law preview */}
           {ruleType === 'labor' && (
-            <div className="rounded-lg border border-stone-200 overflow-hidden">
+            <div className="rounded-lg border border-line overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-stone-50">
-                    <th className="text-left px-4 py-2 text-stone-600 font-medium">年資門檻</th>
-                    <th className="text-right px-4 py-2 text-stone-600 font-medium">天數</th>
+                  <tr className="bg-surface-subtle">
+                    <th className="text-left px-4 py-2 text-secondary font-medium">年資門檻</th>
+                    <th className="text-right px-4 py-2 text-secondary font-medium">天數</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-line">
                   {[
                     { label: '滿 6 月未滿 12 月',   months: 6   },
                     { label: '滿 12 月未滿 24 月',  months: 12  },
@@ -268,8 +268,8 @@ export default function Settings({
                     { label: '滿 120 月以上',        months: 120 },
                   ].map(row => (
                     <tr key={row.months}>
-                      <td className="px-4 py-2 text-stone-700">{row.label}</td>
-                      <td className="px-4 py-2 text-right text-stone-700">
+                      <td className="px-4 py-2 text-body">{row.label}</td>
+                      <td className="px-4 py-2 text-right text-body">
                         {row.months >= 120
                           ? '每年加 1 天，上限 30 天'
                           : `${getLaborLawDays(row.months)} 天`}
@@ -286,7 +286,7 @@ export default function Settings({
             <div className="space-y-3">
               {/* Compliance warnings */}
               {warnings.length > 0 && (
-                <div className="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+                <div className="rounded-md bg-warning border border-warning-border px-4 py-3 text-sm text-warning-strong">
                   <p className="font-semibold mb-1">⚠ 以下年資區間的天數低於勞基法最低標準</p>
                   <ul className="list-disc list-inside space-y-0.5">
                     {warnings.map(w => {
@@ -306,7 +306,7 @@ export default function Settings({
                       )
                     })}
                   </ul>
-                  <p className="mt-1 text-xs text-amber-600">
+                  <p className="mt-1 text-xs text-warning-text">
                     {isLocked ? '如需調整請使用「離職重來」重新設定。' : '仍可儲存，但請確認是否符合規定。'}
                   </p>
                 </div>
@@ -319,16 +319,16 @@ export default function Settings({
               )}
 
               {/* Rules table */}
-              <div className="rounded-lg border border-stone-200 overflow-hidden">
+              <div className="rounded-lg border border-line overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-stone-50">
-                      <th className="text-left px-3 py-2 text-stone-600 font-medium">滿幾個月後</th>
-                      <th className="text-left px-3 py-2 text-stone-600 font-medium">每年可休天數</th>
+                    <tr className="bg-surface-subtle">
+                      <th className="text-left px-3 py-2 text-secondary font-medium">滿幾個月後</th>
+                      <th className="text-left px-3 py-2 text-secondary font-medium">每年可休天數</th>
                       <th className="px-3 py-2"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
+                  <tbody className="divide-y divide-line">
                     {sortedRules.map(rule => (
                       <tr key={rule.id} data-testid="custom-rule-row">
                         <td className="px-3 py-2">
@@ -344,11 +344,11 @@ export default function Settings({
                                 updateCustomRule(rule.id, 'months', e.target.value)
                               }
                               onBlur={() => setTouched(t => ({ ...t, [`${rule.id}:months`]: true }))}
-                              className="w-20 rounded-sm border border-stone-300 px-2 py-1 text-sm
-                                         focus:outline-invisible focus:ring-1 focus:ring-teal-500
-                                         disabled:bg-stone-100 disabled:text-stone-500"
+                              className="w-20 rounded-sm border border-input px-2 py-1 text-sm
+                                         focus:outline-invisible focus:ring-1 focus:ring-focus
+                                         disabled:bg-surface-muted disabled:text-secondary"
                             />
-                            <span className="text-stone-500 text-xs">個月</span>
+                            <span className="text-secondary text-xs">個月</span>
                           </div>
                           <FieldWarnings warnings={rowMonthsWarnings(rule)} />
                         </td>
@@ -365,11 +365,11 @@ export default function Settings({
                                 updateCustomRule(rule.id, 'days', e.target.value)
                               }
                               onBlur={() => setTouched(t => ({ ...t, [`${rule.id}:days`]: true }))}
-                              className="w-20 rounded-sm border border-stone-300 px-2 py-1 text-sm
-                                         focus:outline-invisible focus:ring-1 focus:ring-teal-500
-                                         disabled:bg-stone-100 disabled:text-stone-500"
+                              className="w-20 rounded-sm border border-input px-2 py-1 text-sm
+                                         focus:outline-invisible focus:ring-1 focus:ring-focus
+                                         disabled:bg-surface-muted disabled:text-secondary"
                             />
-                            <span className="text-stone-500 text-xs">天</span>
+                            <span className="text-secondary text-xs">天</span>
                           </div>
                           <FieldWarnings warnings={rowDaysWarnings(rule)} />
                         </td>
@@ -378,8 +378,8 @@ export default function Settings({
                             onClick={() => removeCustomRule(rule.id)}
                             disabled={isLocked || customRules.length <= 1}
                             title={customRules.length <= 1 ? '至少需保留一條規則' : undefined}
-                            className="text-stone-400 hover:text-red-500 transition-colors
-                                       disabled:opacity-40 disabled:hover:text-stone-400"
+                            className="text-muted hover:text-danger transition-colors
+                                       disabled:opacity-40 disabled:hover:text-muted"
                             aria-label="刪除此規則"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -391,11 +391,11 @@ export default function Settings({
                     ))}
                     {/* Growth row: fixed at the bottom, no delete affordance. */}
                     <tr data-testid="custom-growth-row">
-                      <td className="px-3 py-2 text-stone-600 whitespace-nowrap">
+                      <td className="px-3 py-2 text-secondary whitespace-nowrap">
                         {lastValidThreshold !== null ? `滿 ${lastValidThreshold + 12} 個月起` : '—'}
                       </td>
                       <td className="px-3 py-2" colSpan={2}>
-                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-stone-500">
+                        <div className="flex items-center gap-1.5 flex-wrap text-xs text-secondary">
                           <span>每年加</span>
                           <input
                             type="number"
@@ -407,9 +407,9 @@ export default function Settings({
                             aria-label="每年增加天數"
                             onChange={e => setGrowthPerYear(e.target.value)}
                             onBlur={() => setTouched(t => ({ ...t, growthPerYear: true }))}
-                            className="w-16 rounded-sm border border-stone-300 px-2 py-1 text-sm
-                                       focus:outline-invisible focus:ring-1 focus:ring-teal-500
-                                       disabled:bg-stone-100 disabled:text-stone-500"
+                            className="w-16 rounded-sm border border-input px-2 py-1 text-sm
+                                       focus:outline-invisible focus:ring-1 focus:ring-focus
+                                       disabled:bg-surface-muted disabled:text-secondary"
                           />
                           <span>天，上限</span>
                           <input
@@ -422,9 +422,9 @@ export default function Settings({
                             aria-label="天數上限"
                             onChange={e => setGrowthCap(e.target.value)}
                             onBlur={() => setTouched(t => ({ ...t, growthCap: true }))}
-                            className="w-16 rounded-sm border border-stone-300 px-2 py-1 text-sm
-                                       focus:outline-invisible focus:ring-1 focus:ring-teal-500
-                                       disabled:bg-stone-100 disabled:text-stone-500"
+                            className="w-16 rounded-sm border border-input px-2 py-1 text-sm
+                                       focus:outline-invisible focus:ring-1 focus:ring-focus
+                                       disabled:bg-surface-muted disabled:text-secondary"
                           />
                           <span>天</span>
                         </div>
@@ -439,9 +439,9 @@ export default function Settings({
               <button
                 onClick={addCustomRule}
                 disabled={isLocked}
-                className="flex items-center gap-1.5 text-sm text-teal-700 hover:text-teal-900
+                className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover
                            font-medium transition-colors
-                           disabled:opacity-40 disabled:hover:text-teal-700"
+                           disabled:opacity-40 disabled:hover:text-accent"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -467,21 +467,21 @@ export default function Settings({
             />
             {/* 軌道 */}
             <span
-              className="h-6 w-10 rounded-full bg-stone-300 transition-colors
-                        peer-checked:bg-teal-600
-                        peer-focus-visible:ring-2 peer-focus-visible:ring-teal-500
-                        peer-focus-visible:ring-offset-1
+              className="h-6 w-10 rounded-full bg-toggle-off transition-colors
+                        peer-checked:bg-toggle-on
+                        peer-focus-visible:ring-2 peer-focus-visible:ring-focus
+                        peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-surface
                         peer-disabled:opacity-50"
             />
             {/* 圓點 */}
             <span
-              className="absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm
+              className="absolute left-1 top-1 h-4 w-4 rounded-full bg-knob shadow-sm
                         transition-transform peer-checked:translate-x-4"
             />
           </label>
           <div>
-            <p className="text-sm font-medium text-stone-700">允許遞延</p>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-sm font-medium text-body">允許遞延</p>
+            <p className="text-xs text-secondary mt-0.5">
               若雇主允許，可將上一個週年度未休完的假期帶入本年度使用。
             </p>
           </div>
@@ -495,9 +495,9 @@ export default function Settings({
             type="button"
             onClick={() => setDataActionStep('clearHoliday')}
             disabled={!canClearHolidayCacheOnly}
-            className="px-4 py-2 text-stone-600 text-sm font-medium rounded-md border border-stone-300
-                       hover:bg-stone-100 focus:outline-invisible focus:ring-2 focus:ring-stone-400
-                       focus:ring-offset-1 transition-colors
+            className="px-4 py-2 text-secondary text-sm font-medium rounded-md border border-input
+                       hover:bg-surface-muted focus:outline-invisible focus:ring-2 focus:ring-input
+                       focus:ring-offset-1 focus:ring-offset-surface transition-colors
                        disabled:opacity-40 disabled:hover:bg-transparent"
           >
             清除國定假日快取
@@ -506,9 +506,9 @@ export default function Settings({
             type="button"
             onClick={() => setDataActionStep('clearAll')}
             disabled={!canClearAllData}
-            className="px-4 py-2 text-red-600 text-sm font-medium rounded-md border border-red-200
-                       hover:bg-red-50 focus:outline-invisible focus:ring-2 focus:ring-red-400
-                       focus:ring-offset-1 transition-colors
+            className="px-4 py-2 text-danger text-sm font-medium rounded-md border border-danger-border
+                       hover:bg-danger-subtle focus:outline-invisible focus:ring-2 focus:ring-danger
+                       focus:ring-offset-1 focus:ring-offset-surface transition-colors
                        disabled:opacity-40 disabled:hover:bg-transparent"
           >
             清除所有本機資料
@@ -523,18 +523,18 @@ export default function Settings({
             <button
               onClick={handleSave}
               disabled={fieldWarnings.some(w => isBlocking(w.tier))}
-              className="px-5 py-2 bg-teal-700 text-white text-sm font-medium rounded-md
-                         hover:bg-teal-800 focus:outline-invisible focus:ring-2 focus:ring-teal-500
-                         focus:ring-offset-1 transition-colors
-                         disabled:opacity-40 disabled:hover:bg-teal-700"
+              className="px-5 py-2 bg-accent-fill text-on-accent text-sm font-medium rounded-md
+                         hover:bg-accent-fill-hover focus:outline-invisible focus:ring-2 focus:ring-focus
+                         focus:ring-offset-1 focus:ring-offset-surface transition-colors
+                         disabled:opacity-40 disabled:hover:bg-accent-fill"
             >
               儲存設定
             </button>
             <button
               onClick={onCancel}
-              className="px-5 py-2 text-stone-600 text-sm font-medium rounded-md
-                         hover:bg-stone-100 focus:outline-invisible focus:ring-2 focus:ring-stone-400
-                         focus:ring-offset-1 transition-colors"
+              className="px-5 py-2 text-secondary text-sm font-medium rounded-md
+                         hover:bg-surface-muted focus:outline-invisible focus:ring-2 focus:ring-input
+                         focus:ring-offset-1 focus:ring-offset-surface transition-colors"
             >
               取消
             </button>
@@ -543,9 +543,9 @@ export default function Settings({
         <button
           onClick={() => setResignStep('confirm')}
           disabled={!isLocked}
-          className="px-5 py-2 text-red-600 text-sm font-medium rounded-md border border-red-200
-                     hover:bg-red-50 focus:outline-invisible focus:ring-2 focus:ring-red-400
-                     focus:ring-offset-1 transition-colors
+          className="px-5 py-2 text-danger text-sm font-medium rounded-md border border-danger-border
+                     hover:bg-danger-subtle focus:outline-invisible focus:ring-2 focus:ring-danger
+                     focus:ring-offset-1 focus:ring-offset-surface transition-colors
                      disabled:opacity-40 disabled:hover:bg-transparent"
         >
           離職重來
@@ -555,19 +555,19 @@ export default function Settings({
       {/* ── 離職重來 modals ──────────────────────────────────────────────── */}
       {resignStep === 'confirm' && (
         <Modal>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-body">
             離職將清除現有到職日設定與休假記錄，是否確定執行？
           </p>
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setResignStep(null)}
-              className="px-4 py-2 text-stone-600 text-sm font-medium rounded-md hover:bg-stone-100 transition-colors"
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
             >
               取消
             </button>
             <button
               onClick={() => setResignStep('settlement')}
-              className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors"
+              className="px-4 py-2 bg-danger-fill text-on-danger text-sm font-medium rounded-md hover:bg-danger-fill-hover transition-colors"
             >
               確定
             </button>
@@ -577,29 +577,29 @@ export default function Settings({
 
       {resignStep === 'settlement' && (
         <Modal>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-body">
             應結清工資天數：<span className="font-semibold">{settlementDays}</span> 天
           </p>
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-muted">
             （不含瀏覽器暫存的國定假日資料；如需一併清除請至設定頁「清除所有本機資料」）
           </p>
           <div className="flex flex-wrap justify-end gap-3">
             <button
               onClick={handleExportCsv}
-              className="px-4 py-2 text-teal-700 text-sm font-medium rounded-md border border-teal-200
-                         hover:bg-teal-50 transition-colors"
+              className="px-4 py-2 text-accent text-sm font-medium rounded-md border border-accent-soft
+                         hover:bg-accent-subtle transition-colors"
             >
               匯出 CSV 備份
             </button>
             <button
               onClick={() => setResignStep(null)}
-              className="px-4 py-2 text-stone-600 text-sm font-medium rounded-md hover:bg-stone-100 transition-colors"
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleConfirmResign}
-              className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors"
+              className="px-4 py-2 bg-danger-fill text-on-danger text-sm font-medium rounded-md hover:bg-danger-fill-hover transition-colors"
             >
               確定清空
             </button>
@@ -610,19 +610,19 @@ export default function Settings({
       {/* ── 本機資料管理 modals ──────────────────────────────────────────── */}
       {dataActionStep === 'clearHoliday' && (
         <Modal>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-body">
             將清除國定假日快取，未來使用時將觸發重新下載
           </p>
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setDataActionStep(null)}
-              className="px-4 py-2 text-stone-600 text-sm font-medium rounded-md hover:bg-stone-100 transition-colors"
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleClearHolidayCache}
-              className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors"
+              className="px-4 py-2 bg-danger-fill text-on-danger text-sm font-medium rounded-md hover:bg-danger-fill-hover transition-colors"
             >
               確定清空
             </button>
@@ -632,19 +632,19 @@ export default function Settings({
 
       {dataActionStep === 'clearAll' && (
         <Modal>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-body">
             將清空所有資料，請自行備份重要資訊
           </p>
           <div className="flex justify-end gap-3">
             <button
               onClick={() => setDataActionStep(null)}
-              className="px-4 py-2 text-stone-600 text-sm font-medium rounded-md hover:bg-stone-100 transition-colors"
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleClearAllData}
-              className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors"
+              className="px-4 py-2 bg-danger-fill text-on-danger text-sm font-medium rounded-md hover:bg-danger-fill-hover transition-colors"
             >
               確定清空
             </button>
@@ -657,9 +657,9 @@ export default function Settings({
 
 function Section({ title, children }) {
   return (
-    <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-      <div className="px-5 py-3 border-b border-stone-100 bg-stone-50">
-        <h2 className="text-sm font-semibold text-stone-700">{title}</h2>
+    <div className="bg-surface rounded-xl border border-line overflow-hidden">
+      <div className="px-5 py-3 border-b border-line bg-surface-subtle">
+        <h2 className="text-sm font-semibold text-body">{title}</h2>
       </div>
       <div className="px-5 py-4">{children}</div>
     </div>
@@ -673,29 +673,29 @@ function RuleTypeCard({ selected, disabled, onClick, title, description }) {
       disabled={disabled}
       className={`flex-1 text-left rounded-lg border-2 px-4 py-3 transition-all
                   ${selected
-                    ? 'border-teal-600 bg-teal-50'
-                    : 'border-stone-200 bg-white hover:border-stone-300'
+                    ? 'border-accent-border bg-accent-subtle'
+                    : 'border-line bg-surface hover:border-input'
                   }
-                  ${disabled ? 'opacity-60 hover:border-stone-200' : ''}`}
+                  ${disabled ? 'opacity-60 hover:border-line' : ''}`}
     >
       <div className="flex items-center gap-2 mb-1">
         <span className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center
-                          ${selected ? 'border-teal-600' : 'border-stone-300'}`}>
-          {selected && <span className="w-2 h-2 rounded-full bg-teal-600" />}
+                          ${selected ? 'border-accent-border' : 'border-input'}`}>
+          {selected && <span className="w-2 h-2 rounded-full bg-accent-border" />}
         </span>
-        <span className={`text-sm font-medium ${selected ? 'text-teal-800' : 'text-stone-700'}`}>
+        <span className={`text-sm font-medium ${selected ? 'text-accent' : 'text-body'}`}>
           {title}
         </span>
       </div>
-      <p className="text-xs text-stone-500 pl-6">{description}</p>
+      <p className="text-xs text-secondary pl-6">{description}</p>
     </button>
   )
 }
 
 function Modal({ children }) {
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
+    <div className="fixed inset-0 bg-backdrop flex items-center justify-center z-50 px-4">
+      <div className="bg-surface rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
         {children}
       </div>
     </div>

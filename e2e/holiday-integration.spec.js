@@ -43,12 +43,18 @@ test.describe('國定假日資料整合', () => {
 
     const makeupSaturday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 21 }) })
     await expect(makeupSaturday).not.toHaveClass(/react-calendar__tile--holiday/)
-    await expect(makeupSaturday).toHaveCSS('color', 'rgb(107, 114, 128)')
+    await expect(makeupSaturday).toHaveCSS('color', 'rgb(87, 83, 78)')
+
+    // Holidays are underlined too, so they don't rely on color alone.
+    await expect(weekdayHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'underline')
+    await expect(weekendHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'underline')
+    await expect(plainWeekday.locator('abbr')).toHaveCSS('text-decoration-line', 'none')
+    await expect(makeupSaturday.locator('abbr')).toHaveCSS('text-decoration-line', 'none')
 
     const note = page.getByTestId('calendar-holiday-note')
     await expect(note).toContainText('已載入')
-    await expect(note).toHaveClass(/text-stone-400/)
-    await expect(note).not.toHaveClass(/text-red-600/)
+    await expect(note).toHaveClass(/\btext-muted\b/)
+    await expect(note).not.toHaveClass(/\btext-danger\b/)
   })
 
   test('今日是假日時，今日 tile 為淡紅底、暗紅粗體字', async ({ page }) => {
@@ -134,7 +140,7 @@ test.describe('國定假日資料整合', () => {
 
     const note = page.getByTestId('calendar-holiday-note')
     await expect(note).toContainText('尚未公布')
-    await expect(note).toHaveClass(/text-stone-400/)
+    await expect(note).toHaveClass(/\btext-muted\b/)
   })
 
   test('mock 404 且年度早於當前年度（<currentYear）：note 顯示無資料來源', async ({ page }) => {
@@ -154,7 +160,7 @@ test.describe('國定假日資料整合', () => {
 
     const note = page.getByTestId('calendar-holiday-note')
     await expect(note).toContainText('無國定假日資料來源')
-    await expect(note).toHaveClass(/text-stone-400/)
+    await expect(note).toHaveClass(/\btext-muted\b/)
   })
 
   test('error 狀態：自動重試 3 次後顯示點此重試，重試成功後恢復', async ({ page }) => {
@@ -179,7 +185,7 @@ test.describe('國定假日資料整合', () => {
 
     const note = page.getByTestId('calendar-holiday-note')
     await expect(note).toContainText('載入失敗')
-    await expect(note).toHaveClass(/text-red-600/)
+    await expect(note).toHaveClass(/\btext-danger\b/)
     const retryButton = page.getByRole('button', { name: '點此重試' })
     await expect(retryButton).toBeVisible()
 
@@ -402,10 +408,28 @@ test.describe('國定假日資料整合', () => {
     // must both show the paler out-of-period gray, not holiday dark-red or
     // plain weekend gray.
     const outOfPeriodHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 4 }) })
-    await expect(outOfPeriodHoliday).toHaveCSS('color', 'rgb(209, 213, 219)')
+    await expect(outOfPeriodHoliday).toHaveCSS('color', 'rgb(168, 162, 158)')
 
     const outOfPeriodWeekend = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 7 }) })
-    await expect(outOfPeriodWeekend).toHaveCSS('color', 'rgb(209, 213, 219)')
+    await expect(outOfPeriodWeekend).toHaveCSS('color', 'rgb(168, 162, 158)')
+    await expect(outOfPeriodHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'none')
+  })
+
+  test('dark mode（跟隨系統）：頁面底色變深，假日改用淡玫瑰色並保留底線', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await freezeTime(page)
+    await mockHolidayCdn(page, (year) =>
+      year === 2025 ? { status: 200, body: buildHolidayYearBody(2025, ['2025-06-18']) } : { status: 404 }
+    )
+    await seedAppStorage(page, { settings: BASE_SETTINGS, records: [] })
+    await page.goto('/')
+
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(28, 25, 23)')
+    const weekdayHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 18 }) })
+    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(253, 164, 175)')
+    await expect(weekdayHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'underline')
+    const plainWeekday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 17 }) })
+    await expect(plainWeekday).toHaveCSS('color', 'rgb(231, 229, 228)')
   })
 
   test('清除所有本機資料時仍在飛行中的舊 fetch，resolve 後不會復活快取或讓按鈕誤判為 enabled', async ({ page }) => {

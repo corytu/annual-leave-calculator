@@ -97,21 +97,21 @@ export default function App() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col">
+    <div className="min-h-screen bg-page flex flex-col">
       {/* Top navigation */}
-      <header className="bg-white border-b border-stone-200 sticky top-0 z-10">
+      <header className="bg-surface border-b border-line sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {/* Simple calendar icon */}
             <svg
-              className="w-5 h-5 text-teal-700"
+              className="w-5 h-5 text-accent"
               fill="none" stroke="currentColor" strokeWidth={2}
               viewBox="0 0 24 24"
             >
               <rect x="3" y="4" width="18" height="18" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
-            <span className="font-semibold text-stone-800 text-base tracking-tight">
+            <span className="font-semibold text-strong text-base tracking-tight">
               特休計算機
             </span>
           </div>
@@ -179,8 +179,8 @@ function NavButton({ active, onClick, children }) {
       onClick={onClick}
       className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
         active
-          ? 'bg-teal-50 text-teal-700'
-          : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+          ? 'bg-accent-subtle text-accent'
+          : 'text-secondary hover:text-strong hover:bg-surface-muted'
       }`}
     >
       {children}
@@ -192,8 +192,8 @@ function Footer() {
   const buildDate = import.meta.env.VITE_BUILD_DATE || null
 
   return (
-    <footer className="border-t border-stone-200 bg-white mt-8">
-      <div className="max-w-3xl mx-auto px-4 py-5 text-xs text-stone-400 space-y-1">
+    <footer className="border-t border-line bg-surface mt-8">
+      <div className="max-w-3xl mx-auto px-4 py-5 text-xs text-muted space-y-1">
         {buildDate && (
           <p>最後更新：{buildDate}</p>
         )}
@@ -206,7 +206,7 @@ function Footer() {
             href="https://github.com/corytu/annual-leave-calculator"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline hover:text-stone-600"
+            className="underline hover:text-secondary"
           >
             GitHub
           </a>
