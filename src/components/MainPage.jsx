@@ -98,8 +98,8 @@ export default function MainPage({
     return (
       <div className="space-y-4">
         <OnboardBanner settings={settings} />
-        <div className="bg-white rounded-xl border border-stone-200 px-6 py-8 text-center">
-          <p className="text-stone-500 text-sm">{summary.message}</p>
+        <div className="bg-surface rounded-xl border border-line px-6 py-8 text-center">
+          <p className="text-secondary text-sm">{summary.message}</p>
         </div>
       </div>
     )
@@ -182,7 +182,7 @@ export default function MainPage({
       </div>
 
       {(showCarryIn || showSettlementOut) && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4">
+        <div className="bg-warning border border-warning-border rounded-xl px-5 py-4">
           <div className="grid grid-cols-3 gap-3">
             {showCarryIn && (
               <MiniStat testId="summary-carryin" label="遞延進入本期" value={`${activePeriod.carryIn} 天`} accent />
@@ -198,19 +198,19 @@ export default function MainPage({
       )}
 
       {/* ── Period info bar ─────────────────────────────────────────────── */}
-      <div data-testid="period-range" className="text-xs text-stone-400 text-center">
+      <div data-testid="period-range" className="text-xs text-muted text-center">
         本年度週年制區間：
-        <span className="text-stone-600 font-medium">
+        <span className="text-secondary font-medium">
           {toISODateString(activePeriod.periodStart)}
         </span>
         {' '}～{' '}
-        <span className="text-stone-600 font-medium">
+        <span className="text-secondary font-medium">
           {toISODateString(activePeriod.periodEnd)}
         </span>
       </div>
 
       {/* ── Period tabs ──────────────────────────────────────────────────── */}
-      <div data-testid="period-tabs" className="flex border-b border-stone-200 gap-0 overflow-x-auto whitespace-nowrap">
+      <div data-testid="period-tabs" className="flex border-b border-line gap-0 overflow-x-auto whitespace-nowrap">
         {periods.toReversed().map(p => (
           <TabButton
             key={p.milestoneMonths}
@@ -223,12 +223,12 @@ export default function MainPage({
       </div>
 
       {/* ── Calendar ────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-stone-100 bg-stone-50">
-          <h2 className="text-sm font-semibold text-stone-700">月曆</h2>
-          <p className="text-xs text-stone-400 mt-0.5">點擊日期快速新增請假記錄</p>
+      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+        <div className="px-5 py-3 border-b border-line bg-surface-subtle">
+          <h2 className="text-sm font-semibold text-body">月曆</h2>
+          <p className="text-xs text-muted mt-0.5">點擊日期快速新增請假記錄</p>
           <p data-testid="calendar-holiday-note"
-             className={holidayNoteStatus === 'error' ? 'text-xs text-red-600' : 'text-xs text-stone-400'}>
+             className={holidayNoteStatus === 'error' ? 'text-xs text-danger' : 'text-xs text-muted'}>
             {HOLIDAY_NOTE_TEXT[holidayNoteStatus]}
             {holidayNoteStatus === 'error' && (
               <>
@@ -258,9 +258,9 @@ export default function MainPage({
       </div>
 
       {/* ── Form + list ──────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-stone-100 bg-stone-50">
-          <h2 className="text-sm font-semibold text-stone-700">請假記錄</h2>
+      <div className="bg-surface rounded-xl border border-line overflow-hidden">
+        <div className="px-5 py-3 border-b border-line bg-surface-subtle">
+          <h2 className="text-sm font-semibold text-body">請假記錄</h2>
         </div>
         <div className="p-4">
           <LeaveForm
@@ -304,8 +304,8 @@ function OnboardBanner({ settings }) {
       })
     : ''
   return (
-    <div className="text-sm text-stone-500">
-      到職日：<span className="text-stone-700 font-medium">{date}</span>
+    <div className="text-sm text-secondary">
+      到職日：<span className="text-body font-medium">{date}</span>
     </div>
   )
 }
@@ -316,18 +316,18 @@ function SummaryCard({ testId, label, value, unit, sub, highlight }) {
       data-testid={testId}
       className={`rounded-xl border p-4 text-center
       ${highlight
-        ? 'bg-teal-700 border-teal-700 text-white'
-        : 'bg-white border-stone-200'
+        ? 'bg-accent-fill border-accent-fill text-on-accent'
+        : 'bg-surface border-line'
       }`}
     >
-      <p className={`text-xs font-medium mb-1 ${highlight ? 'text-teal-200' : 'text-stone-500'}`}>
+      <p className={`text-xs font-medium mb-1 ${highlight ? 'text-on-accent-muted' : 'text-secondary'}`}>
         {label}
       </p>
       <p className={`text-3xl font-bold tabular-nums leading-none
-                     ${highlight ? 'text-white' : 'text-stone-800'}`}>
+                     ${highlight ? 'text-on-accent' : 'text-strong'}`}>
         {typeof value === 'number' ? formatDays(value) : value}
       </p>
-      <p className={`text-xs mt-1 ${highlight ? 'text-teal-200' : 'text-stone-400'}`}>
+      <p className={`text-xs mt-1 ${highlight ? 'text-on-accent-muted' : 'text-muted'}`}>
         {sub ?? unit}
       </p>
     </div>
@@ -337,8 +337,8 @@ function SummaryCard({ testId, label, value, unit, sub, highlight }) {
 function MiniStat({ testId, label, value, accent }) {
   return (
     <div data-testid={testId} className="text-center">
-      <p className="text-xs text-amber-600 mb-0.5">{label}</p>
-      <p className={`text-base font-semibold ${accent ? 'text-amber-800' : 'text-amber-700'}`}>
+      <p className="text-xs text-warning-text mb-0.5">{label}</p>
+      <p className={`text-base font-semibold ${accent ? 'text-warning-strong' : 'text-warning-text'}`}>
         {value}
       </p>
     </div>
@@ -351,8 +351,8 @@ function TabButton({ active, onClick, children }) {
       onClick={onClick}
       className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0
                   ${active
-                    ? 'border-teal-600 text-teal-700'
-                    : 'border-transparent text-stone-500 hover:text-stone-700'
+                    ? 'border-accent-border text-accent'
+                    : 'border-transparent text-secondary hover:text-body'
                   }`}
     >
       {children}
@@ -363,17 +363,17 @@ function TabButton({ active, onClick, children }) {
 function EmptyState({ title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <svg className="w-12 h-12 text-stone-300 mb-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+      <svg className="w-12 h-12 text-disabled mb-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round"
           d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
       </svg>
-      <h2 className="text-stone-600 font-medium mb-1">{title}</h2>
-      <p className="text-stone-400 text-sm mb-4">{description}</p>
+      <h2 className="text-secondary font-medium mb-1">{title}</h2>
+      <p className="text-muted text-sm mb-4">{description}</p>
       {action && (
         <button
           onClick={action.onClick}
-          className="px-4 py-2 bg-teal-700 text-white text-sm font-medium rounded-md
-                     hover:bg-teal-800 transition-colors"
+          className="px-4 py-2 bg-accent-fill text-on-accent text-sm font-medium rounded-md
+                     hover:bg-accent-fill-hover transition-colors"
         >
           {action.label}
         </button>

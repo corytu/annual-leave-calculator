@@ -1,6 +1,6 @@
 const TIER_CLASSNAME = {
-  incomplete: 'text-xs text-red-600',
-  error: 'text-xs text-red-600',
+  incomplete: 'text-xs text-danger',
+  error: 'text-xs text-danger',
 }
 
 export default function FieldWarnings({ warnings }) {

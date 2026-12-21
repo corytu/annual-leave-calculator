@@ -640,8 +640,8 @@ test.describe('特休規則設定', () => {
 
     // Different styling: the advisory list keeps its amber card; the new
     // centralized list is deliberately plain text (see plan §7.3 W13).
-    await expect(complianceBox).toHaveClass(/bg-amber-50/)
-    await expect(formWarnings).not.toHaveClass(/bg-amber-50/)
+    await expect(complianceBox).toHaveClass(/(^|\s)bg-warning(\s|$)/)
+    await expect(formWarnings).not.toHaveClass(/(^|\s)bg-warning(\s|$)/)
 
     // Different physical position: the advisory card sits above the new
     // centralized list, not interleaved with it.
