@@ -44,7 +44,7 @@ test.describe('月曆互動與請假記錄 CRUD', () => {
     await expect(page.locator('input[type="date"]')).toHaveValue('2025-06-20')
   })
 
-  test('新增請假記錄後：清單出現、月曆綠點出現、已休天數更新', async ({ page }) => {
+  test('新增請假記錄後：清單出現、月曆紅色標記出現、已休天數更新', async ({ page }) => {
     // Fill the date directly rather than clicking the calendar tile here --
     // clicking the tile itself is already covered end to end by the
     // dedicated test above, so this one can focus purely on the CRUD +
@@ -112,7 +112,7 @@ test.describe('月曆互動與請假記錄 CRUD', () => {
     await expect(page.getByTestId('summary-taken')).toContainText('3')
   })
 
-  test('刪除記錄：清單移除、月曆綠點消失、天數回復', async ({ page }) => {
+  test('刪除記錄：清單移除、月曆紅色標記消失、天數回復', async ({ page }) => {
     await seedAppStorage(page, {
       settings: BASE_SETTINGS,
       records: [{ id: 'r1', startDate: '2025-06-20', days: 2 }],

@@ -98,7 +98,7 @@ export default function MainPage({
     return (
       <div className="space-y-4">
         <OnboardBanner settings={settings} />
-        <div className="bg-surface rounded-xl border border-line px-6 py-8 text-center">
+        <div className="rounded-2xl border border-dashed border-input px-6 py-10 text-center">
           <p className="text-secondary text-sm">{summary.message}</p>
         </div>
       </div>
@@ -155,114 +155,109 @@ export default function MainPage({
   }
 
   return (
-    <div className="space-y-5">
-      <OnboardBanner settings={settings} />
-
-      {/* ── Summary cards (follow the selected period tab) ────────────────── */}
-      <div className="grid grid-cols-3 gap-3">
-        <SummaryCard
-          testId="summary-entitled"
-          label="當期天數"
-          value={activePeriod.entitledDays}
-          unit="天"
-        />
-        <SummaryCard
-          testId="summary-taken"
-          label="已休天數"
-          value={activePeriod.taken}
-          unit="天"
-        />
-        <SummaryCard
-          testId="summary-remaining"
-          label="剩餘可休"
-          value={activePeriod.remaining}
-          unit="天"
-          highlight
-        />
+    <div className="space-y-6">
+      {/* ── Period picker: scopes everything below it ─────────────────── */}
+      <div className="space-y-2">
+        <OnboardBanner settings={settings} />
+        <div data-testid="period-tabs" className="flex border-b border-line gap-1 overflow-x-auto whitespace-nowrap">
+          {periods.toReversed().map(p => (
+            <TabButton
+              key={p.milestoneMonths}
+              active={p.milestoneMonths === activePeriod.milestoneMonths}
+              onClick={() => handleSelectPeriod(p.milestoneMonths)}
+            >
+              {formatPeriodLabel(p.periodStart, p.periodEnd)}
+            </TabButton>
+          ))}
+        </div>
       </div>
 
-      {(showCarryIn || showSettlementOut) && (
-        <div className="bg-warning border border-warning-border rounded-xl px-5 py-4">
-          <div className="grid grid-cols-3 gap-3">
-            {showCarryIn && (
-              <MiniStat testId="summary-carryin" label="遞延進入本期" value={`${activePeriod.carryIn} 天`} accent />
-            )}
-            {showSettlementOut && (
-              <>
-                <MiniStat testId="summary-settlement" label="期末未休結清" value={`${activePeriod.settlement} 天`} />
-                <MiniStat testId="summary-carryout" label="遞延至下一期" value={`${activePeriod.carryOut} 天`} accent />
-              </>
-            )}
+      {/* ── Period ledger: remaining = carry-in + entitlement - taken ───── */}
+      <section aria-label="本期特休" className="bg-surface rounded-2xl border border-line px-5 py-6 sm:px-8 sm:py-7">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <p data-testid="summary-remaining" className="font-display font-bold text-strong text-xl">
+            剩餘{' '}
+            <span className="font-black text-6xl sm:text-7xl leading-none tabular-nums tracking-tight break-all">
+              {formatDays(activePeriod.remaining)}
+            </span>
+            {' '}天
+          </p>
+          <div data-testid="period-range" className="text-xs text-muted pb-1">
+            本年度週年制區間：
+            <span className="text-secondary font-medium tabular-nums">
+              {toISODateString(activePeriod.periodStart)}
+            </span>
+            {' '}～{' '}
+            <span className="text-secondary font-medium tabular-nums">
+              {toISODateString(activePeriod.periodEnd)}
+            </span>
           </div>
         </div>
-      )}
 
-      {/* ── Period info bar ─────────────────────────────────────────────── */}
-      <div data-testid="period-range" className="text-xs text-muted text-center">
-        本年度週年制區間：
-        <span className="text-secondary font-medium">
-          {toISODateString(activePeriod.periodStart)}
-        </span>
-        {' '}～{' '}
-        <span className="text-secondary font-medium">
-          {toISODateString(activePeriod.periodEnd)}
-        </span>
-      </div>
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-secondary">
+          {showCarryIn && (
+            <LedgerTerm testId="summary-carryin" label="遞延進入本期" value={activePeriod.carryIn} />
+          )}
+          <LedgerTerm testId="summary-entitled" op={showCarryIn ? '＋' : null} label="當期天數" value={activePeriod.entitledDays} />
+          <LedgerTerm testId="summary-taken" op="－" label="已休天數" value={activePeriod.taken} />
+        </p>
 
-      {/* ── Period tabs ──────────────────────────────────────────────────── */}
-      <div data-testid="period-tabs" className="flex border-b border-line gap-0 overflow-x-auto whitespace-nowrap">
-        {periods.toReversed().map(p => (
-          <TabButton
-            key={p.milestoneMonths}
-            active={p.milestoneMonths === activePeriod.milestoneMonths}
-            onClick={() => handleSelectPeriod(p.milestoneMonths)}
-          >
-            {formatPeriodLabel(p.periodStart, p.periodEnd)}
-          </TabButton>
-        ))}
-      </div>
+        <DayStrip
+          carryIn={showCarryIn ? activePeriod.carryIn : 0}
+          entitled={activePeriod.entitledDays}
+          taken={activePeriod.taken}
+        />
 
-      {/* ── Calendar ────────────────────────────────────────────────────── */}
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
-        <div className="px-5 py-3 border-b border-line bg-surface-subtle">
-          <h2 className="text-sm font-semibold text-body">月曆</h2>
-          <p className="text-xs text-muted mt-0.5">點擊日期快速新增請假記錄</p>
-          <p data-testid="calendar-holiday-note"
-             className={holidayNoteStatus === 'error' ? 'text-xs text-danger' : 'text-xs text-muted'}>
-            {HOLIDAY_NOTE_TEXT[holidayNoteStatus]}
-            {holidayNoteStatus === 'error' && (
-              <>
-                （<button type="button" className="underline" onClick={() => ensureYear(visibleYear)}>點此重試</button>）
-              </>
-            )}
+        {showSettlementOut && (
+          <p className="mt-5 pt-4 border-t border-line text-sm text-secondary flex flex-wrap gap-x-5 gap-y-1">
+            <span>本期已結束：</span>
+            <span data-testid="summary-settlement">
+              期末未休結清 <span className="font-semibold text-strong tabular-nums">{formatDays(activePeriod.settlement)} 天</span>
+            </span>
+            <span data-testid="summary-carryout">
+              遞延至下一期 <span className="font-semibold text-strong tabular-nums">{formatDays(activePeriod.carryOut)} 天</span>
+            </span>
           </p>
-        </div>
-        <div className="p-4">
-          <LeaveCalendar
-            // react-calendar only reads defaultActiveStartDate at mount, so a
-            // period switch needs a fresh instance to reset which month it shows.
-            // The remount's own mount effect then reports its new
-            // initialMonth via onVisibleMonthChange; the setVisibleMonth(null)
-            // calls above are only a stopgap for the one render in between.
-            key={activePeriod.milestoneMonths}
-            periodStart={activePeriod.periodStart}
-            periodEnd={activePeriod.periodEnd}
-            today={today}
-            records={activePeriodRecords}
-            selectedDate={selectedDate}
-            isNonWorkingDay={isNonWorkingDay}
-            onDateClick={handleCalendarDateClick}
-            onVisibleMonthChange={setVisibleMonth}
-          />
-        </div>
-      </div>
+        )}
+      </section>
 
-      {/* ── Form + list ──────────────────────────────────────────────────── */}
-      <div className="bg-surface rounded-xl border border-line overflow-hidden">
-        <div className="px-5 py-3 border-b border-line bg-surface-subtle">
-          <h2 className="text-sm font-semibold text-body">請假記錄</h2>
-        </div>
-        <div className="p-4">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start">
+        {/* ── Calendar ──────────────────────────────────────────────────── */}
+        <section aria-label="月曆" className="bg-surface rounded-2xl border border-line">
+          <div className="p-3 sm:p-4">
+            <LeaveCalendar
+              // react-calendar only reads defaultActiveStartDate at mount, so a
+              // period switch needs a fresh instance to reset which month it shows.
+              // The remount's own mount effect then reports its new
+              // initialMonth via onVisibleMonthChange; the setVisibleMonth(null)
+              // calls above are only a stopgap for the one render in between.
+              key={activePeriod.milestoneMonths}
+              periodStart={activePeriod.periodStart}
+              periodEnd={activePeriod.periodEnd}
+              today={today}
+              records={activePeriodRecords}
+              selectedDate={selectedDate}
+              isNonWorkingDay={isNonWorkingDay}
+              onDateClick={handleCalendarDateClick}
+              onVisibleMonthChange={setVisibleMonth}
+            />
+          </div>
+          <div className="px-5 py-3 border-t border-line text-xs space-y-1">
+            <p className="text-secondary">點擊日期快速新增請假記錄</p>
+            <p data-testid="calendar-holiday-note"
+               className={holidayNoteStatus === 'error' ? 'text-xs text-danger' : 'text-xs text-muted'}>
+              {HOLIDAY_NOTE_TEXT[holidayNoteStatus]}
+              {holidayNoteStatus === 'error' && (
+                <>
+                  （<button type="button" className="underline" onClick={() => ensureYear(visibleYear)}>點此重試</button>）
+                </>
+              )}
+            </p>
+          </div>
+        </section>
+
+        {/* ── Form + list ───────────────────────────────────────────────── */}
+        <section aria-label="請假記錄" className="bg-surface rounded-2xl border border-line p-4 sm:p-5">
           <LeaveForm
             key={activePeriod.milestoneMonths}
             settings={settings}
@@ -279,7 +274,7 @@ export default function MainPage({
             onEdit={handleEditRecord}
             onCancel={handleCancelEdit}
           />
-        </div>
+        </section>
       </div>
     </div>
   )
@@ -310,38 +305,82 @@ function OnboardBanner({ settings }) {
   )
 }
 
-function SummaryCard({ testId, label, value, unit, sub, highlight }) {
+/** One term of the ledger sentence; `op` stays on the same line as it. */
+function LedgerTerm({ testId, op, label, value }) {
   return (
-    <div
-      data-testid={testId}
-      className={`rounded-xl border p-4 text-center
-      ${highlight
-        ? 'bg-accent-fill border-accent-fill text-on-accent'
-        : 'bg-surface border-line'
-      }`}
-    >
-      <p className={`text-xs font-medium mb-1 ${highlight ? 'text-on-accent-muted' : 'text-secondary'}`}>
-        {label}
-      </p>
-      <p className={`text-3xl font-bold tabular-nums leading-none
-                     ${highlight ? 'text-on-accent' : 'text-strong'}`}>
-        {typeof value === 'number' ? formatDays(value) : value}
-      </p>
-      <p className={`text-xs mt-1 ${highlight ? 'text-on-accent-muted' : 'text-muted'}`}>
-        {sub ?? unit}
-      </p>
+    <span className="whitespace-nowrap">
+      {op && <span aria-hidden="true" className="text-muted mr-2">{op}</span>}
+      <span data-testid={testId}>
+        {label}{' '}
+        <span className="font-semibold text-strong tabular-nums">{formatDays(value)}</span> 天
+      </span>
+    </span>
+  )
+}
+
+// Past this many squares the strip stops being readable, and only absurd
+// data (e.g. a mistyped 999999-day record) gets there; the numbers above
+// still tell the whole story.
+const MAX_STRIP_DAYS = 60
+
+/**
+ * One square per day available this period, carry-in days first (they're
+ * used up first, see buildLedger in leaveCalculations.js). Days taken fill
+ * in red from the left; days taken beyond what's available are hatched.
+ * Purely visual -- the ledger sentence above carries the same numbers.
+ */
+function DayStrip({ carryIn, entitled, taken }) {
+  const available = carryIn + entitled
+  const cellCount = Math.ceil(Math.max(available, taken))
+  if (!Number.isFinite(cellCount) || cellCount <= 0 || cellCount > MAX_STRIP_DAYS) return null
+
+  const cells = Array.from({ length: cellCount }, (_, i) => {
+    const capacity = Math.min(1, Math.max(0, available - i)) || 1
+    // Share of this square that's used up, relative to its own width
+    // (a half-day square fully taken is 100%, not 50%).
+    const used = Math.min(1, Math.max(0, taken - i) / capacity)
+    const kind = i >= available ? 'over' : i < carryIn ? 'carry' : 'own'
+    return { i, capacity, used, kind, groupEnd: carryIn > 0 && i === Math.ceil(carryIn) - 1 }
+  })
+  const overdrawn = taken > available
+
+  return (
+    <div className="mt-5" aria-hidden="true">
+      <div className="flex flex-wrap gap-[3px]">
+        {cells.map(c => (
+          <span
+            key={c.i}
+            className={`h-4 rounded-[3px] border-[1.5px]
+              ${c.kind === 'carry' ? 'border-dashed border-input' : ''}
+              ${c.kind === 'own' ? 'border-input' : ''}
+              ${c.kind === 'over' ? 'border-danger day-over' : ''}
+              ${c.groupEnd ? 'mr-2' : ''}`}
+            style={{
+              width: `${c.capacity}rem`,
+              ...(c.used >= 1 && c.kind !== 'over' && { borderColor: 'var(--holiday-fill)' }),
+              ...(c.used > 0 && c.kind !== 'over' && {
+                background: `linear-gradient(to right, var(--holiday-fill) ${c.used * 100}%, transparent ${c.used * 100}%)`,
+              }),
+            }}
+          />
+        ))}
+      </div>
+      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        <LegendSwatch className="bg-holiday-fill border-holiday-fill">已休</LegendSwatch>
+        <LegendSwatch className="border-input">可休</LegendSwatch>
+        {carryIn > 0 && <LegendSwatch className="border-dashed border-input">由上期遞延</LegendSwatch>}
+        {overdrawn && <LegendSwatch className="border-danger day-over">超出可休天數</LegendSwatch>}
+      </div>
     </div>
   )
 }
 
-function MiniStat({ testId, label, value, accent }) {
+function LegendSwatch({ className, children }) {
   return (
-    <div data-testid={testId} className="text-center">
-      <p className="text-xs text-warning-text mb-0.5">{label}</p>
-      <p className={`text-base font-semibold ${accent ? 'text-warning-strong' : 'text-warning-text'}`}>
-        {value}
-      </p>
-    </div>
+    <span className="inline-flex items-center gap-1.5">
+      <span className={`inline-block w-2.5 h-2.5 rounded-[2px] border-[1.5px] ${className}`} />
+      {children}
+    </span>
   )
 }
 
@@ -349,10 +388,11 @@ function TabButton({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0
+      aria-pressed={active}
+      className={`-mb-px px-3.5 py-2 text-sm tabular-nums border-b-2 transition-colors shrink-0
                   ${active
-                    ? 'border-accent-border text-accent'
-                    : 'border-transparent text-secondary hover:text-body'
+                    ? 'border-strong text-strong font-semibold'
+                    : 'border-transparent text-secondary hover:text-strong'
                   }`}
     >
       {children}
@@ -363,12 +403,12 @@ function TabButton({ active, onClick, children }) {
 function EmptyState({ title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <svg className="w-12 h-12 text-disabled mb-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+      <svg className="w-12 h-12 text-input mb-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round"
           d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
       </svg>
-      <h2 className="text-secondary font-medium mb-1">{title}</h2>
-      <p className="text-muted text-sm mb-4">{description}</p>
+      <h2 className="font-display font-bold text-strong text-xl mb-1.5">{title}</h2>
+      <p className="text-secondary text-sm mb-5">{description}</p>
       {action && (
         <button
           onClick={action.onClick}

@@ -99,19 +99,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-page flex flex-col">
       {/* Top navigation */}
-      <header className="bg-surface border-b border-line sticky top-0 z-10">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {/* Simple calendar icon */}
-            <svg
-              className="w-5 h-5 text-accent"
-              fill="none" stroke="currentColor" strokeWidth={2}
-              viewBox="0 0 24 24"
-            >
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            <span className="font-semibold text-strong text-base tracking-tight">
+      <header className="bg-page/90 backdrop-blur-sm border-b border-line sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            {/* Same emoji as public/favicon.svg */}
+            <span aria-hidden="true" className="text-2xl leading-none">🌴</span>
+            <span className="font-display font-black text-strong text-lg tracking-wide">
               特休計算機
             </span>
           </div>
@@ -133,7 +126,7 @@ export default function App() {
       </header>
 
       {/* Page content */}
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
         {/* key={syncVersion}: remount after another tab changes data.
             Settings only seeds its form state from `settings` at mount, so
             without a remount it would show this tab's stale, now-locked form.
@@ -177,9 +170,10 @@ function NavButton({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+      aria-current={active ? 'page' : undefined}
+      className={`px-3 py-1.5 rounded-md text-sm transition-colors ${
         active
-          ? 'bg-accent-subtle text-accent'
+          ? 'text-strong font-semibold underline decoration-2 decoration-accent underline-offset-[6px]'
           : 'text-secondary hover:text-strong hover:bg-surface-muted'
       }`}
     >
@@ -192,8 +186,8 @@ function Footer() {
   const buildDate = import.meta.env.VITE_BUILD_DATE || null
 
   return (
-    <footer className="border-t border-line bg-surface mt-8">
-      <div className="max-w-3xl mx-auto px-4 py-5 text-xs text-muted space-y-1">
+    <footer className="border-t border-line mt-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-xs leading-relaxed text-muted space-y-1">
         {buildDate && (
           <p>最後更新：{buildDate}</p>
         )}

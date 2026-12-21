@@ -198,10 +198,10 @@ export default function Settings({
   const capMin = getCustomCapMin(customRules)
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-8">
       <div>
-        <h1 className="text-xl font-bold text-strong">設定</h1>
-        <p className="text-sm text-secondary mt-0.5">設定到職日與特休規則</p>
+        <h1 className="font-display font-black text-strong text-3xl">設定</h1>
+        <p className="text-sm text-secondary mt-1.5">設定到職日與特休規則</p>
       </div>
 
       {/* ── 到職日 ──────────────────────────────────────────────────────── */}
@@ -286,7 +286,7 @@ export default function Settings({
             <div className="space-y-3">
               {/* Compliance warnings */}
               {warnings.length > 0 && (
-                <div className="rounded-md bg-warning border border-warning-border px-4 py-3 text-sm text-warning-strong">
+                <div role="note" className="rounded-lg bg-warning border border-warning-border px-4 py-3 text-sm text-warning-strong">
                   <p className="font-semibold mb-1">⚠ 以下年資區間的天數低於勞基法最低標準</p>
                   <ul className="list-disc list-inside space-y-0.5">
                     {warnings.map(w => {
@@ -344,8 +344,8 @@ export default function Settings({
                                 updateCustomRule(rule.id, 'months', e.target.value)
                               }
                               onBlur={() => setTouched(t => ({ ...t, [`${rule.id}:months`]: true }))}
-                              className="w-20 rounded-sm border border-input px-2 py-1 text-sm
-                                         focus:outline-invisible focus:ring-1 focus:ring-focus
+                              className="w-20 rounded-md border border-input px-2 py-1 text-sm tabular-nums
+                                         focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus
                                          disabled:bg-surface-muted disabled:text-secondary"
                             />
                             <span className="text-secondary text-xs">個月</span>
@@ -365,8 +365,8 @@ export default function Settings({
                                 updateCustomRule(rule.id, 'days', e.target.value)
                               }
                               onBlur={() => setTouched(t => ({ ...t, [`${rule.id}:days`]: true }))}
-                              className="w-20 rounded-sm border border-input px-2 py-1 text-sm
-                                         focus:outline-invisible focus:ring-1 focus:ring-focus
+                              className="w-20 rounded-md border border-input px-2 py-1 text-sm tabular-nums
+                                         focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus
                                          disabled:bg-surface-muted disabled:text-secondary"
                             />
                             <span className="text-secondary text-xs">天</span>
@@ -407,8 +407,8 @@ export default function Settings({
                             aria-label="每年增加天數"
                             onChange={e => setGrowthPerYear(e.target.value)}
                             onBlur={() => setTouched(t => ({ ...t, growthPerYear: true }))}
-                            className="w-16 rounded-sm border border-input px-2 py-1 text-sm
-                                       focus:outline-invisible focus:ring-1 focus:ring-focus
+                            className="w-16 rounded-md border border-input px-2 py-1 text-sm tabular-nums
+                                       focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus
                                        disabled:bg-surface-muted disabled:text-secondary"
                           />
                           <span>天，上限</span>
@@ -422,8 +422,8 @@ export default function Settings({
                             aria-label="天數上限"
                             onChange={e => setGrowthCap(e.target.value)}
                             onBlur={() => setTouched(t => ({ ...t, growthCap: true }))}
-                            className="w-16 rounded-sm border border-input px-2 py-1 text-sm
-                                       focus:outline-invisible focus:ring-1 focus:ring-focus
+                            className="w-16 rounded-md border border-input px-2 py-1 text-sm tabular-nums
+                                       focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus
                                        disabled:bg-surface-muted disabled:text-secondary"
                           />
                           <span>天</span>
@@ -439,8 +439,8 @@ export default function Settings({
               <button
                 onClick={addCustomRule}
                 disabled={isLocked}
-                className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover
-                           font-medium transition-colors
+                className="flex items-center gap-1.5 px-2 py-1 -mx-2 rounded-md text-sm text-accent hover:text-accent-hover
+                           hover:bg-accent-subtle font-medium transition-colors
                            disabled:opacity-40 disabled:hover:text-accent"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -657,12 +657,10 @@ export default function Settings({
 
 function Section({ title, children }) {
   return (
-    <div className="bg-surface rounded-xl border border-line overflow-hidden">
-      <div className="px-5 py-3 border-b border-line bg-surface-subtle">
-        <h2 className="text-sm font-semibold text-body">{title}</h2>
-      </div>
-      <div className="px-5 py-4">{children}</div>
-    </div>
+    <section>
+      <h2 className="font-display font-bold text-strong text-lg mb-2.5">{title}</h2>
+      <div className="bg-surface rounded-2xl border border-line px-5 py-5">{children}</div>
+    </section>
   )
 }
 
@@ -671,19 +669,20 @@ function RuleTypeCard({ selected, disabled, onClick, title, description }) {
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex-1 text-left rounded-lg border-2 px-4 py-3 transition-all
+      aria-pressed={selected}
+      className={`flex-1 text-left rounded-xl border-2 px-4 py-3 transition-colors
                   ${selected
                     ? 'border-accent-border bg-accent-subtle'
                     : 'border-line bg-surface hover:border-input'
                   }
-                  ${disabled ? 'opacity-60 hover:border-line' : ''}`}
+                  ${disabled && !selected ? 'opacity-50 hover:border-line' : ''}`}
     >
       <div className="flex items-center gap-2 mb-1">
         <span className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center
                           ${selected ? 'border-accent-border' : 'border-input'}`}>
           {selected && <span className="w-2 h-2 rounded-full bg-accent-border" />}
         </span>
-        <span className={`text-sm font-medium ${selected ? 'text-accent' : 'text-body'}`}>
+        <span className={`text-sm font-semibold ${selected ? 'text-accent' : 'text-strong'}`}>
           {title}
         </span>
       </div>
@@ -695,7 +694,7 @@ function RuleTypeCard({ selected, disabled, onClick, title, description }) {
 function Modal({ children }) {
   return (
     <div className="fixed inset-0 bg-backdrop flex items-center justify-center z-50 px-4">
-      <div className="bg-surface rounded-xl shadow-lg max-w-sm w-full p-6 space-y-4">
+      <div className="bg-surface rounded-2xl border border-line shadow-xl max-w-sm w-full p-6 space-y-4">
         {children}
       </div>
     </div>

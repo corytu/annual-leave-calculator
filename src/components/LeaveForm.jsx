@@ -74,17 +74,17 @@ export default function LeaveForm({
   const periodEndISO   = toISODateString(periodEnd)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* ── Form ──────────────────────────────────────────────────────── */}
-      <div className="rounded-lg border border-line p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-body">
+      <div className={`space-y-3 ${isEditing ? '-mx-3 -mt-3 p-3 rounded-xl bg-accent-subtle' : ''}`}>
+        <h3 className="font-display font-bold text-strong text-base">
           {isEditing ? '編輯請假記錄' : '新增請假記錄'}
         </h3>
 
         <div className="grid grid-cols-2 gap-3">
           {/* Start date */}
           <div>
-            <label className="block text-xs text-secondary mb-1">開始日期</label>
+            <label className="block text-xs font-medium text-secondary mb-1">開始日期</label>
             <input
               type="date"
               value={startDate}
@@ -92,15 +92,15 @@ export default function LeaveForm({
               max={periodEndISO}
               onChange={e => setStartDate(e.target.value)}
               onBlur={() => setTouched(t => ({ ...t, startDate: true }))}
-              className="w-full rounded-sm border border-input px-2 py-1.5 text-sm
-                         focus:outline-invisible focus:ring-1 focus:ring-focus"
+              className="w-full rounded-md border border-input px-2.5 py-1.5 text-sm text-strong tabular-nums
+                         focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus"
             />
             <FieldWarnings warnings={startDateWarnings} />
           </div>
 
           {/* Days */}
           <div>
-            <label className="block text-xs text-secondary mb-1">天數</label>
+            <label className="block text-xs font-medium text-secondary mb-1">天數</label>
             <div className="flex gap-1.5">
               {/* No `max` on purpose: the real per-record ceiling is dynamic
                   (carry-in + this period's entitlement + the next period's
@@ -114,8 +114,8 @@ export default function LeaveForm({
                 value={days}
                 onChange={e => setDays(e.target.value)}
                 onBlur={() => setTouched(t => ({ ...t, days: true }))}
-                className="w-full rounded-sm border border-input px-2 py-1.5 text-sm
-                           focus:outline-invisible focus:ring-1 focus:ring-focus"
+                className="w-full rounded-md border border-input px-2.5 py-1.5 text-sm text-strong tabular-nums
+                           focus:outline-invisible focus:ring-2 focus:ring-focus focus:border-focus"
               />
             </div>
             {/* Quick-pick chips */}
@@ -124,10 +124,11 @@ export default function LeaveForm({
                 <button
                   key={n}
                   onClick={() => { setDays(n); setTouched(t => ({ ...t, days: true })) }}
-                  className={`text-xs px-1.5 py-0.5 rounded-sm border transition-colors
+                  aria-pressed={Number(days) === n}
+                  className={`text-xs px-2 py-0.5 rounded-full border tabular-nums transition-colors
                               ${Number(days) === n
-                                ? 'bg-accent-muted border-accent-border text-accent'
-                                : 'bg-surface-subtle border-line text-secondary hover:border-input'
+                                ? 'bg-accent-muted border-accent-border text-accent font-medium'
+                                : 'bg-surface border-line text-secondary hover:border-input hover:text-strong'
                               }`}
                 >
                   {n}天
@@ -144,7 +145,7 @@ export default function LeaveForm({
           <button
             onClick={handleSubmit}
             disabled={fieldWarnings.some(w => isBlocking(w.tier))}
-            className="px-4 py-1.5 bg-accent-fill text-on-accent text-sm font-medium rounded-sm
+            className="px-5 py-2 bg-accent-fill text-on-accent text-sm font-medium rounded-md
                        hover:bg-accent-fill-hover transition-colors
                        disabled:opacity-40 disabled:hover:bg-accent-fill"
           >
@@ -153,8 +154,8 @@ export default function LeaveForm({
           {isEditing && (
             <button
               onClick={resetForm}
-              className="px-4 py-1.5 text-secondary text-sm rounded-sm hover:bg-surface-muted
-                         transition-colors"
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted
+                         hover:text-strong transition-colors"
             >
               取消
             </button>
@@ -163,77 +164,76 @@ export default function LeaveForm({
       </div>
 
       {/* ── Records list ──────────────────────────────────────────────── */}
-      {records.length === 0 ? (
-        <p className="text-center text-sm text-muted py-6">
-          本週年度尚無請假記錄
-        </p>
-      ) : (
-        <div className="space-y-1">
-          {records
-            .toSorted((a, b) => a.startDate.localeCompare(b.startDate))
-            .map(record => (
-              <RecordRow
-                key={record.id}
-                record={record}
-                isEditing={editingRecord?.id === record.id}
-                onEdit={() => onEdit(record)}
-                onDelete={() => onDelete(record.id)}
-              />
-            ))
-          }
-          <div className="pt-2 border-t border-line flex justify-between text-xs text-secondary">
-            <span>共 {records.length} 筆</span>
-            <span>
-              合計{' '}
-              <span className="font-semibold text-body">
+      <div>
+        <div className="flex items-baseline justify-between gap-3 pb-2 border-b border-line">
+          <h3 className="font-display font-bold text-strong text-base">本期請假記錄</h3>
+          {records.length > 0 && (
+            <p className="text-xs text-secondary">
+              共 {records.length} 筆，合計{' '}
+              <span className="font-semibold text-strong tabular-nums">
                 {records.reduce((s, r) => s + r.days, 0)} 天
               </span>
-            </span>
-          </div>
+            </p>
+          )}
         </div>
-      )}
+        {records.length === 0 ? (
+          <p className="text-sm text-muted py-6 text-center">
+            本週年度尚無請假記錄
+          </p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {records
+              .toSorted((a, b) => a.startDate.localeCompare(b.startDate))
+              .map(record => (
+                <RecordRow
+                  key={record.id}
+                  record={record}
+                  isEditing={editingRecord?.id === record.id}
+                  onEdit={() => onEdit(record)}
+                  onDelete={() => onDelete(record.id)}
+                />
+              ))
+            }
+          </ul>
+        )}
+      </div>
     </div>
   )
 }
 
 function RecordRow({ record, isEditing, onEdit, onDelete }) {
   return (
-    <div className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm
-                     ${isEditing ? 'bg-accent-subtle ring-1 ring-accent-border' : 'hover:bg-surface-subtle'}`}>
+    <li className={`flex items-center justify-between gap-3 px-2 py-2 text-sm
+                    ${isEditing ? 'bg-accent-subtle' : ''}`}>
       <div className="flex items-center gap-3">
-        <span className="text-body font-medium tabular-nums">{record.startDate}</span>
-        <span
-          data-testid="record-days"
-          className={`text-xs px-2 py-0.5 rounded-full font-medium
-                          ${record.days < 1
-                            ? 'bg-surface-muted text-secondary'
-                            : 'bg-accent-muted text-accent'
-                          }`}>
+        <span aria-hidden="true" className="w-2 h-2 rounded-[2px] bg-holiday-fill" />
+        <span className="text-strong font-medium tabular-nums">{record.startDate}</span>
+        <span data-testid="record-days" className="text-secondary tabular-nums">
           {record.days} 天
         </span>
       </div>
-      <div className="flex gap-1">
+      <div className="flex gap-0.5">
         <button
           onClick={onEdit}
-          className="p-1.5 text-muted hover:text-accent rounded-sm transition-colors"
+          className="p-1.5 text-muted hover:text-accent hover:bg-surface-muted rounded-md transition-colors"
           aria-label="編輯"
         >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round"
               d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
           </svg>
         </button>
         <button
           onClick={onDelete}
-          className="p-1.5 text-muted hover:text-danger rounded-sm transition-colors"
+          className="p-1.5 text-muted hover:text-danger hover:bg-danger-subtle rounded-md transition-colors"
           aria-label="刪除"
         >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round"
               d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         </button>
       </div>
-    </div>
+    </li>
   )
 }
