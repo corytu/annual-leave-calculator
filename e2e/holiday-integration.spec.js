@@ -12,7 +12,7 @@ const BASE_SETTINGS = {
 }
 
 test.describe('國定假日資料整合', () => {
-  test('available：平日假日與週末皆暗紅、未選取 hover/focus 為淡紅底暗紅字、補班週六不套用 holiday class', async ({ page }) => {
+  test('available：平日假日與週末皆為紅字、未選取 hover/focus 為淡紅底紅字、補班週六不套用 holiday class', async ({ page }) => {
     await freezeTime(page)
     // 2025-06-18 (Wed): extra weekday holiday. 2025-06-21 (Sat): makeup
     // workday, excluded from the generated body so it stays a plain weekend.
@@ -25,25 +25,25 @@ test.describe('國定假日資料整合', () => {
     await page.goto('/')
 
     const weekdayHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 18 }) })
-    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(159, 18, 57)')
-    // Hovering a holiday gives the pale holiday red (rose-50), not the
-    // generic pale teal; a plain weekday next to it keeps the pale teal.
+    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(191, 47, 29)')
+    // Hovering a holiday gives the pale holiday red (--holiday-subtle), not
+    // the generic pale blue; a plain weekday next to it keeps the pale blue.
     await weekdayHoliday.hover()
-    await expect(weekdayHoliday).toHaveCSS('background-color', 'rgb(255, 241, 242)')
-    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(159, 18, 57)')
+    await expect(weekdayHoliday).toHaveCSS('background-color', 'rgb(251, 238, 235)')
+    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(191, 47, 29)')
     const plainWeekday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 17 }) })
     await plainWeekday.hover()
-    await expect(plainWeekday).toHaveCSS('background-color', 'rgb(240, 253, 250)')
+    await expect(plainWeekday).toHaveCSS('background-color', 'rgb(234, 240, 251)')
     await weekdayHoliday.focus()
-    await expect(weekdayHoliday).toHaveCSS('background-color', 'rgb(255, 241, 242)')
-    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(159, 18, 57)')
+    await expect(weekdayHoliday).toHaveCSS('background-color', 'rgb(251, 238, 235)')
+    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(191, 47, 29)')
 
     const weekendHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 7 }) })
-    await expect(weekendHoliday).toHaveCSS('color', 'rgb(159, 18, 57)')
+    await expect(weekendHoliday).toHaveCSS('color', 'rgb(191, 47, 29)')
 
     const makeupSaturday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 21 }) })
     await expect(makeupSaturday).not.toHaveClass(/react-calendar__tile--holiday/)
-    await expect(makeupSaturday).toHaveCSS('color', 'rgb(87, 83, 78)')
+    await expect(makeupSaturday).toHaveCSS('color', 'rgb(79, 89, 101)')
 
     // Holidays are underlined too, so they don't rely on color alone.
     await expect(weekdayHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'underline')
@@ -57,7 +57,7 @@ test.describe('國定假日資料整合', () => {
     await expect(note).not.toHaveClass(/\btext-danger\b/)
   })
 
-  test('今日是假日時，今日 tile 為淡紅底、暗紅粗體字', async ({ page }) => {
+  test('今日是假日時，今日 tile 以紅框圈出、紅色粗體字', async ({ page }) => {
     // FIXED_TODAY 2025-06-15 is a Sunday, which the available data marks as a holiday.
     await freezeTime(page)
     await mockHolidayCdn(page, (year) =>
@@ -69,12 +69,12 @@ test.describe('國定假日資料整合', () => {
 
     const today = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 15 }) })
     await expect(today).toHaveClass(/react-calendar__tile--now/)
-    await expect(today).toHaveCSS('background-color', 'rgb(255, 241, 242)')
-    await expect(today).toHaveCSS('color', 'rgb(159, 18, 57)')
+    await expect(today).toHaveCSS('box-shadow', 'rgb(191, 47, 29) 0px 0px 0px 1.5px inset')
+    await expect(today).toHaveCSS('color', 'rgb(191, 47, 29)')
     await expect(today).toHaveCSS('font-weight', '700')
   })
 
-  test('今日非假日時，今日 tile 維持淡綠底、主題綠字', async ({ page }) => {
+  test('今日非假日時，今日 tile 以藍框圈出、主題藍字', async ({ page }) => {
     // 2025-06-16 is a Monday, still inside the 2025-06-01 ~ 2026-05-31 period.
     await freezeTime(page, '2025-06-16T03:00:00')
     await mockHolidayCdn(page, (year) =>
@@ -87,8 +87,8 @@ test.describe('國定假日資料整合', () => {
     const today = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 16 }) })
     await expect(today).toHaveClass(/react-calendar__tile--now/)
     await expect(today).not.toHaveClass(/react-calendar__tile--holiday/)
-    await expect(today).toHaveCSS('background-color', 'rgb(240, 253, 250)')
-    await expect(today).toHaveCSS('color', 'rgb(15, 118, 110)')
+    await expect(today).toHaveCSS('box-shadow', 'rgb(40, 71, 160) 0px 0px 0px 1.5px inset')
+    await expect(today).toHaveCSS('color', 'rgb(40, 71, 160)')
   })
 
   test('既有記錄延展：圓點正確跳過假日與週末並往後延伸', async ({ page }) => {
@@ -116,7 +116,7 @@ test.describe('國定假日資料整合', () => {
     await expect(day19.locator('.leave-dot')).toBeVisible()
   })
 
-  test('選取假日日期：tile 背景暗紅、文字白色，點擊後 focus 仍維持暗紅背景', async ({ page }) => {
+  test('選取假日日期：tile 背景紅色、文字白色，點擊後 focus 仍維持紅色背景', async ({ page }) => {
     await freezeTime(page)
     await mockHolidayCdn(page, (year) =>
       year === 2025 ? { status: 200, body: buildHolidayYearBody(2025, ['2025-06-18']) } : { status: 404 }
@@ -126,10 +126,10 @@ test.describe('國定假日資料整合', () => {
 
     const tile = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 18 }) })
     await tile.click()
-    await expect(tile).toHaveCSS('background-color', 'rgb(159, 18, 57)')
+    await expect(tile).toHaveCSS('background-color', 'rgb(191, 47, 29)')
     await expect(tile).toHaveCSS('color', 'rgb(255, 255, 255)')
     await tile.focus()
-    await expect(tile).toHaveCSS('background-color', 'rgb(159, 18, 57)')
+    await expect(tile).toHaveCSS('background-color', 'rgb(191, 47, 29)')
   })
 
   test('mock 404 且年度為當前年度（≥currentYear）：note 顯示尚未公布', async ({ page }) => {
@@ -408,14 +408,14 @@ test.describe('國定假日資料整合', () => {
     // must both show the paler out-of-period gray, not holiday dark-red or
     // plain weekend gray.
     const outOfPeriodHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 4 }) })
-    await expect(outOfPeriodHoliday).toHaveCSS('color', 'rgb(168, 162, 158)')
+    await expect(outOfPeriodHoliday).toHaveCSS('color', 'rgb(169, 176, 184)')
 
     const outOfPeriodWeekend = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 7 }) })
-    await expect(outOfPeriodWeekend).toHaveCSS('color', 'rgb(168, 162, 158)')
+    await expect(outOfPeriodWeekend).toHaveCSS('color', 'rgb(169, 176, 184)')
     await expect(outOfPeriodHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'none')
   })
 
-  test('dark mode（跟隨系統）：頁面底色變深，假日改用淡玫瑰色並保留底線', async ({ page }) => {
+  test('dark mode（跟隨系統）：頁面底色變深，假日改用較淺的紅字並保留底線', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await freezeTime(page)
     await mockHolidayCdn(page, (year) =>
@@ -424,12 +424,12 @@ test.describe('國定假日資料整合', () => {
     await seedAppStorage(page, { settings: BASE_SETTINGS, records: [] })
     await page.goto('/')
 
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(28, 25, 23)')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(20, 23, 27)')
     const weekdayHoliday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 18 }) })
-    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(253, 164, 175)')
+    await expect(weekdayHoliday).toHaveCSS('color', 'rgb(242, 137, 111)')
     await expect(weekdayHoliday.locator('abbr')).toHaveCSS('text-decoration-line', 'underline')
     const plainWeekday = page.getByRole('button', { name: zhDayLabel({ year: 2025, month: 6, day: 17 }) })
-    await expect(plainWeekday).toHaveCSS('color', 'rgb(231, 229, 228)')
+    await expect(plainWeekday).toHaveCSS('color', 'rgb(211, 216, 222)')
   })
 
   test('清除所有本機資料時仍在飛行中的舊 fetch，resolve 後不會復活快取或讓按鈕誤判為 enabled', async ({ page }) => {
