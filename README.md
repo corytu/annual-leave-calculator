@@ -150,6 +150,8 @@ npx playwright install --with-deps chromium
 
 行事曆中的國定假日標示，資料引用自公開 GitHub 專案 [ruyut/TaiwanCalendar](https://github.com/ruyut/TaiwanCalendar)，原始資料源自[政府資料開放平臺](https://data.gov.tw/)之「中華民國政府行政機關辦公日曆表」，依創用 CC 姓名標示 4.0 國際版本（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）條款使用。
 
+網站所打包的第三方套件，其授權聲明會在建置時產生於 `third-party-licenses.md`，可由網站頁尾的「第三方套件授權」連結查看。
+
 ## AI 免責聲明
 
 本專案在 2026 年的重寫過程中使用了 AI 輔助工具（包含 Claude、Gemini 等）協助撰寫程式碼、產生文件草稿與除錯建議。

@@ -22,6 +22,22 @@ test.describe('頁尾', () => {
     const githubLink = page.getByRole('link', { name: 'GitHub' })
     await expect(githubLink).toBeVisible()
     await expect(githubLink).toHaveAttribute('href', 'https://github.com/corytu/annual-leave-calculator')
+
+    await expect(page.getByText('國定假日資料：行政院人事行政總處')).toBeVisible()
+    const links = {
+      '「中華民國政府行政機關辦公日曆表」': 'https://data.gov.tw/dataset/14718',
+      'ruyut/TaiwanCalendar': 'https://github.com/ruyut/TaiwanCalendar',
+      'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+      '第三方套件授權': '/annual-leave-calculator/third-party-licenses.md',
+    }
+    for (const [name, href] of Object.entries(links)) {
+      await expect(page.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
+
+    // Check the content too: the preview server answers unknown paths with index.html.
+    const licenses = await (await page.request.get(links['第三方套件授權'])).text()
+    expect(licenses).toContain('## react-dom')
+    expect(licenses).toContain('Copyright (c) Tailwind Labs, Inc.')
   })
 
   test('本年度週年制區間文字存在且日期正確', async ({ page }) => {

@@ -182,6 +182,19 @@ function NavButton({ active, onClick, children }) {
   )
 }
 
+function FooterLink({ href, children }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline hover:text-secondary"
+    >
+      {children}
+    </a>
+  )
+}
+
 function Footer() {
   const buildDate = import.meta.env.VITE_BUILD_DATE || null
 
@@ -196,14 +209,19 @@ function Footer() {
         </p>
         <p>
           本網站以 MIT 授權，原始碼請見{' '}
-          <a
-            href="https://github.com/corytu/annual-leave-calculator"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-secondary"
-          >
-            GitHub
-          </a>
+          <FooterLink href="https://github.com/corytu/annual-leave-calculator">GitHub</FooterLink>
+        </p>
+        <p>
+          國定假日資料：行政院人事行政總處
+          <FooterLink href="https://data.gov.tw/dataset/14718">「中華民國政府行政機關辦公日曆表」</FooterLink>
+          ，經{' '}
+          <FooterLink href="https://github.com/ruyut/TaiwanCalendar">ruyut/TaiwanCalendar</FooterLink>
+          {' '}整理（
+          <FooterLink href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</FooterLink>
+          ）
+        </p>
+        <p>
+          <FooterLink href={`${import.meta.env.BASE_URL}third-party-licenses.md`}>第三方套件授權</FooterLink>
         </p>
       </div>
     </footer>
