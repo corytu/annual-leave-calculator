@@ -24,7 +24,7 @@ const DEFAULT_CUSTOM_RULES = [
 const DEFAULT_CUSTOM_GROWTH = { perYear: 1, cap: 30 }
 
 export default function Settings({
-  settings, records, holidayCache, onSave, onCancel, onResign,
+  settings, records, holidayCache, theme, onThemeChange, onSave, onCancel, onResign,
   onClearHolidayCache, onClearAllData,
 }) {
   const isLocked = Boolean(settings.onboardDate)
@@ -171,7 +171,7 @@ export default function Settings({
   // inline on every render, so it re-evaluates immediately after a clear.
   const hasHolidayCache = Object.keys(holidayCache).length > 0
   const canClearHolidayCacheOnly = hasHolidayCache
-  const canClearAllData = hasAnyAppData() || hasHolidayCache
+  const canClearAllData = hasAnyAppData() || hasHolidayCache || theme !== 'system'
 
   function handleClearHolidayCache() {
     onClearHolidayCache()
@@ -488,6 +488,15 @@ export default function Settings({
         </div>
       </Section>
 
+      {/* ── 外觀 ────────────────────────────────────────────────────────── */}
+      {/* Applies immediately and is never locked, unlike the sections above. */}
+      <Section title="外觀">
+        <ThemePicker value={theme} onChange={onThemeChange} />
+        <p className="text-xs text-muted mt-2">
+          選擇後立即套用，只影響這個瀏覽器
+        </p>
+      </Section>
+
       {/* ── 本機資料管理 ─────────────────────────────────────────────────── */}
       <Section title="本機資料管理">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -688,6 +697,46 @@ function RuleTypeCard({ selected, disabled, onClick, title, description }) {
       </div>
       <p className="text-xs text-secondary pl-6">{description}</p>
     </button>
+  )
+}
+
+const THEME_OPTIONS = [
+  { value: 'system', label: '跟隨系統' },
+  { value: 'light',  label: '淺色' },
+  { value: 'dark',   label: '深色' },
+]
+
+function ThemePicker({ value, onChange }) {
+  return (
+    <fieldset>
+      <legend className="sr-only">外觀</legend>
+      <div className="flex sm:inline-flex rounded-md border border-input divide-x divide-line">
+        {THEME_OPTIONS.map(option => (
+          <label key={option.value} className="group relative flex-1 sm:flex-none cursor-pointer">
+            <input
+              type="radio"
+              name="theme"
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="peer sr-only"
+            />
+            <span
+              className={`flex min-h-10 items-center justify-center px-5 text-sm font-medium whitespace-nowrap
+                          transition-colors group-first:rounded-l-[5px] group-last:rounded-r-[5px]
+                          peer-focus-visible:ring-2 peer-focus-visible:ring-focus
+                          peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface
+                          ${value === option.value
+                            ? 'bg-accent-fill text-on-accent'
+                            : 'text-secondary hover:bg-surface-muted'
+                          }`}
+            >
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 

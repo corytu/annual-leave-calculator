@@ -168,6 +168,10 @@ describe('affectedAppData', () => {
     expect(affectedAppData('leaveCalculator_holidayCache_2025')).toEqual({ settings: false, records: false })
   })
 
+  it('ignores the theme key so switching theme never resets the other tab', () => {
+    expect(affectedAppData('leaveCalculator_theme')).toEqual({ settings: false, records: false })
+  })
+
   it('ignores unrelated keys', () => {
     expect(affectedAppData('unrelated')).toEqual({ settings: false, records: false })
   })

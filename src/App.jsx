@@ -4,12 +4,14 @@ import MainPage from './components/MainPage.jsx'
 import Settings from './components/Settings.jsx'
 import { loadSettings, saveSettings, loadRecords, saveRecords, clearAll, affectedAppData, DEFAULT_SETTINGS } from './utils/storage.js'
 import { useHolidayCache } from './hooks/useHolidayCache.js'
+import { useTheme } from './hooks/useTheme.js'
 
 export default function App() {
   const [page, setPage] = useState('main')
   const [settings, setSettings] = useState(() => loadSettings())
   const [records, setRecords] = useState(() => loadRecords())
   const { cache: holidayCache, ensureYear, clearCache } = useHolidayCache()
+  const { theme, setTheme } = useTheme()
 
   // ── Cross-tab sync ──────────────────────────────────────────────────────────
 
@@ -89,10 +91,11 @@ export default function App() {
   const handleClearAllData = useCallback(() => {
     clearAll()
     clearCache()
+    setTheme('system')
     setSettings({ ...DEFAULT_SETTINGS, customRules: [] })
     setRecords([])
     setPage('main')
-  }, [clearCache])
+  }, [clearCache, setTheme])
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
@@ -152,6 +155,8 @@ export default function App() {
             settings={settings}
             records={records}
             holidayCache={holidayCache}
+            theme={theme}
+            onThemeChange={setTheme}
             onSave={handleSaveSettings}
             onCancel={() => setPage('main')}
             onResign={handleResign}
