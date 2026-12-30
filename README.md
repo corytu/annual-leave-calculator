@@ -40,10 +40,10 @@
 
 1. 以 VS Code 開啟本專案
 2. 執行指令面板的 `Dev Containers: Reopen in Container`（或依 VS Code 彈出的提示點擊）
-3. 容器建立完成後，會自動執行 `npm ci` 與安裝 Playwright（含 Chromium）。啟動開發伺服器時請加上 `--host`，讓容器對外監聽，VS Code 才能將連接埠轉發到主機：
+3. 容器建立完成後，會自動執行 `npm ci` 與安裝 Playwright（含 Chromium）。啟動開發伺服器時請加上 `--host 127.0.0.1`，固定監聽容器內的 IPv4 loopback，讓 VS Code 能將連接埠轉發到主機，但不對容器網路上的其他機器開放：
 
    ```shell
-   npm run dev -- --host
+   npm run dev -- --host 127.0.0.1
    ```
 
 > 此 Dev Container 內建 [Claude Code](https://claude.com/claude-code) CLI 與 [GitHub CLI](https://cli.github.com/)（`gh`），方便搭配 AI 輔助開發（例如下方「開發輔助工具」一節提到的 `agent-loop.sh`）與操作 GitHub。需先在**主機**環境設定對應的環境變數，容器會自動帶入：
