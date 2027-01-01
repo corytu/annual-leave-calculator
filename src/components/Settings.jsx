@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { checkLaborLawCompliance, getLaborLawDays, calculateSummary, toISODateString, MAX_MILESTONE_MONTHS, MAX_ANNUAL_LEAVE_DAYS } from '../utils/leaveCalculations.js'
 import { buildBackupCsv, downloadCsv } from '../utils/exportCsv.js'
+import { downloadBackup, parseBackupJson } from '../utils/backup.js'
 import { DEFAULT_SETTINGS, hasAnyAppData } from '../utils/storage.js'
 import { validateSettingsInput, getCustomCapMin } from '../utils/settingsValidation.js'
 import { isBlocking, isWarningVisible, dedupeBy } from '../utils/warnings.js'
@@ -24,7 +25,7 @@ const DEFAULT_CUSTOM_RULES = [
 const DEFAULT_CUSTOM_GROWTH = { perYear: 1, cap: 30 }
 
 export default function Settings({
-  settings, records, holidayCache, theme, onThemeChange, onSave, onCancel, onResign,
+  settings, records, holidayCache, theme, onThemeChange, onSave, onCancel, onResign, onRestore,
   onClearHolidayCache, onClearAllData,
 }) {
   const isLocked = Boolean(settings.onboardDate)
@@ -57,6 +58,11 @@ export default function Settings({
 
   // null -> no dialog, 'clearHoliday' / 'clearAll' -> matching confirm dialog
   const [dataActionStep, setDataActionStep] = useState(null)
+
+  // A parsed backup file waiting for confirmation, or null
+  const [pendingBackup, setPendingBackup] = useState(null)
+  const [backupError, setBackupError] = useState(null)
+  const backupFileRef = useRef(null)
 
   useEffect(() => {
     if (ruleType === 'custom') {
@@ -171,7 +177,41 @@ export default function Settings({
   // inline on every render, so it re-evaluates immediately after a clear.
   const hasHolidayCache = Object.keys(holidayCache).length > 0
   const canClearHolidayCacheOnly = hasHolidayCache
-  const canClearAllData = hasAnyAppData() || hasHolidayCache || theme !== 'system'
+  const hasAppData = hasAnyAppData()
+  const canClearAllData = hasAppData || hasHolidayCache || theme !== 'system'
+
+  function handleExportBackup() {
+    setBackupError(null)
+    try {
+      downloadBackup()
+    } catch {
+      setBackupError('無法讀取本機資料，請檢查瀏覽器的儲存權限')
+    }
+  }
+
+  async function handleBackupFile(e) {
+    const file = e.target.files[0]
+    e.target.value = '' // so picking the same file again still fires onChange
+    if (!file) return
+    setBackupError(null)
+    let text
+    try {
+      text = await file.text()
+    } catch {
+      setBackupError('無法讀取這個檔案')
+      return
+    }
+    try {
+      setPendingBackup(parseBackupJson(text))
+    } catch (error) {
+      setBackupError(error.message)
+    }
+  }
+
+  function handleConfirmRestore() {
+    setPendingBackup(null)
+    onRestore(pendingBackup)
+  }
 
   function handleClearHolidayCache() {
     onClearHolidayCache()
@@ -502,6 +542,40 @@ export default function Settings({
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             type="button"
+            onClick={handleExportBackup}
+            disabled={!hasAppData}
+            className="px-4 py-2 text-secondary text-sm font-medium rounded-md border border-input
+                       hover:bg-surface-muted focus:outline-invisible focus:ring-2 focus:ring-input
+                       focus:ring-offset-1 focus:ring-offset-surface transition-colors
+                       disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            匯出備份
+          </button>
+          <button
+            type="button"
+            onClick={() => backupFileRef.current.click()}
+            className="px-4 py-2 text-secondary text-sm font-medium rounded-md border border-input
+                       hover:bg-surface-muted focus:outline-invisible focus:ring-2 focus:ring-input
+                       focus:ring-offset-1 focus:ring-offset-surface transition-colors
+                       disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            還原備份
+          </button>
+          <input
+            ref={backupFileRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleBackupFile}
+            className="hidden"
+          />
+        </div>
+        {backupError && <p role="alert" className="text-xs text-danger mt-2">{backupError}</p>}
+        <p className="text-xs text-muted mt-2 mb-5">
+          備份檔包含到職日、特休規則與休假記錄，可在其他瀏覽器或裝置上還原
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
             onClick={() => setDataActionStep('clearHoliday')}
             disabled={!canClearHolidayCacheOnly}
             className="px-4 py-2 text-secondary text-sm font-medium rounded-md border border-input
@@ -644,7 +718,8 @@ export default function Settings({
           <p className="text-sm text-body">
             將清空所有資料，請自行備份重要資訊
           </p>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
+            {hasAppData && <ExportBackupButton onClick={handleExportBackup}>匯出備份</ExportBackupButton>}
             <button
               onClick={() => setDataActionStep(null)}
               className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
@@ -660,7 +735,59 @@ export default function Settings({
           </div>
         </Modal>
       )}
+
+      {pendingBackup && (
+        <Modal>
+          <div className="text-sm text-body space-y-2">
+            <p className="font-semibold text-strong">還原這份備份？</p>
+            <p>
+              到職日 {pendingBackup.settings.onboardDate}，將還原 {pendingBackup.records.length} 筆休假記錄
+            </p>
+            {pendingBackup.warnings.length > 0 && (
+              <ul className="list-disc list-inside text-warning-text">
+                {pendingBackup.warnings.map(w => <li key={w}>{w}</li>)}
+              </ul>
+            )}
+            {hasAppData && <p>將取代目前的設定與所有休假記錄，此操作無法復原。</p>}
+          </div>
+          <div className="flex flex-wrap justify-end gap-3">
+            {hasAppData && (
+              <ExportBackupButton onClick={handleExportBackup}>先匯出目前資料</ExportBackupButton>
+            )}
+            {/* Focused so keyboard users land in the dialog, on the safe choice. */}
+            <button
+              autoFocus
+              onClick={() => setPendingBackup(null)}
+              className="px-4 py-2 text-secondary text-sm font-medium rounded-md hover:bg-surface-muted transition-colors"
+            >
+              取消
+            </button>
+            <button
+              onClick={handleConfirmRestore}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                hasAppData
+                  ? 'bg-danger-fill text-on-danger hover:bg-danger-fill-hover'
+                  : 'bg-accent-fill text-on-accent hover:bg-accent-fill-hover'
+              }`}
+            >
+              確定還原
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
+  )
+}
+
+function ExportBackupButton({ onClick, children }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-4 py-2 text-accent text-sm font-medium rounded-md border border-accent-soft
+                 hover:bg-accent-subtle transition-colors"
+    >
+      {children}
+    </button>
   )
 }
 

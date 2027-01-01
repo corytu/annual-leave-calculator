@@ -65,6 +65,20 @@ test.describe('渲染錯誤', () => {
     expect(await stored(page, 'records')).toBeNull()
     expect(await stored(page, 'theme')).toBe('dark')
   })
+
+  test('下載的備份在清除後可從設定頁還原', async ({ page }) => {
+    const { path, backup } = await downloadBackup(page)
+    expect(backup).toMatchObject({ schemaVersion: 1, settings: SETTINGS, records: [VALID_RECORD] })
+    await expect(page.getByRole('alert')).toBeVisible()
+
+    await setBroken(page, false)
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByRole('button', { name: '清除設定與休假記錄' }).click()
+    await page.getByRole('button', { name: '前往設定' }).click()
+    await page.locator('input[type="file"]').setInputFiles(path)
+    await page.getByRole('button', { name: '確定還原' }).click()
+    await expect(page.getByTestId('summary-taken')).toContainText('2')
+  })
 })
 
 test.describe('本機資料無法讀取', () => {

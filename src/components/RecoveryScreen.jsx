@@ -28,7 +28,7 @@ export default function RecoveryScreen({ title, children, primaryLabel, onPrimar
   }
 
   return (
-    <main className="max-w-lg mx-auto mt-16 px-5 py-6 bg-surface rounded-2xl border border-line space-y-5">
+    <main className="max-w-lg mx-4 sm:mx-auto mt-16 px-5 py-6 bg-surface rounded-2xl border border-line space-y-5">
       <div role="alert" className="space-y-2">
         <h1 className="font-display font-bold text-strong text-lg">{title}</h1>
         <div className="text-sm text-body space-y-2">{children}</div>

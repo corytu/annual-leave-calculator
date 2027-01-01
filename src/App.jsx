@@ -113,6 +113,15 @@ export default function App() {
     setPage('main')
   }, [clearCache, setTheme])
 
+  // ── Restore from a backup file ──────────────────────────────────────────────
+
+  const handleRestore = useCallback((backup) => {
+    if (!trySave(() => saveAppData(backup.settings, backup.records))) return
+    setAppData({ settings: backup.settings, records: backup.records, issues: null })
+    setSyncVersion(v => v + 1)
+    setPage('main')
+  }, [trySave])
+
   // ── Render ──────────────────────────────────────────────────────────────────
 
   if (issues) {
@@ -204,6 +213,7 @@ export default function App() {
             onSave={handleSaveSettings}
             onCancel={() => setPage('main')}
             onResign={handleResign}
+            onRestore={handleRestore}
             onClearHolidayCache={clearCache}
             onClearAllData={handleClearAllData}
           />

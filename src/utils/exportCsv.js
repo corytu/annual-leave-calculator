@@ -2,7 +2,8 @@
  * exportCsv.js
  *
  * Builds a plain-text CSV backup of a user's settings/records/settlement for
- * download before a resignation reset. Not intended to be re-imported.
+ * download before a resignation reset. A report for people to
+ * read, not to be re-imported -- backup.js has the restorable JSON backup.
  */
 
 import { downloadFile } from './download.js'
