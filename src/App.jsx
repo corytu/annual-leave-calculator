@@ -2,14 +2,14 @@ import { useState, useCallback, useEffect } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import MainPage from './components/MainPage.jsx'
 import Settings from './components/Settings.jsx'
-import { loadSettings, saveSettings, loadRecords, saveRecords, clearAll, affectedAppData, DEFAULT_SETTINGS } from './utils/storage.js'
+import DataIssueScreen from './components/DataIssueScreen.jsx'
+import { loadAppData, saveAppData, saveSettings, saveRecords, clearAll, affectedAppData, DEFAULT_SETTINGS } from './utils/storage.js'
 import { useHolidayCache } from './hooks/useHolidayCache.js'
 import { useTheme } from './hooks/useTheme.js'
 
 export default function App() {
   const [page, setPage] = useState('main')
-  const [settings, setSettings] = useState(() => loadSettings())
-  const [records, setRecords] = useState(() => loadRecords())
+  const [{ settings, records, issues }, setAppData] = useState(loadAppData)
   const { cache: holidayCache, ensureYear, clearCache } = useHolidayCache()
   const { theme, setTheme } = useTheme()
 
@@ -28,50 +28,68 @@ export default function App() {
     function handleStorage(e) {
       const affected = affectedAppData(e.key)
       if (!affected.settings && !affected.records) return
-      if (affected.settings) setSettings(loadSettings())
-      if (affected.records) setRecords(loadRecords())
+      setAppData(loadAppData())
       setSyncVersion(v => v + 1)
     }
     window.addEventListener('storage', handleStorage)
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
 
+  // ── Saving ──────────────────────────────────────────────────────────────────
+
+  const [saveFailed, setSaveFailed] = useState(false)
+
+  // Storage can refuse a write (full or blocked). Every handler below saves
+  // first and only updates state if that worked, so the screen never shows a
+  // change that would be gone after a reload. Returns whether it was saved.
+  // Never call this inside a state updater: React would rethrow the error
+  // while rendering and take down the whole app.
+  const trySave = useCallback((write) => {
+    try {
+      write()
+    } catch {
+      setSaveFailed(true)
+      return false
+    }
+    setSaveFailed(false)
+    return true
+  }, [])
+
   // ── Settings ────────────────────────────────────────────────────────────────
 
   const handleSaveSettings = useCallback((newSettings) => {
-    setSettings(newSettings)
-    saveSettings(newSettings)
+    if (!trySave(() => saveSettings(newSettings))) return
+    setAppData(prev => ({ ...prev, settings: newSettings }))
     setPage('main')
-  }, [])
+  }, [trySave])
 
   // ── Records ─────────────────────────────────────────────────────────────────
 
+  // Each returns whether the change was saved.
+  const commitRecords = useCallback((next) => {
+    if (!trySave(() => saveRecords(next))) return false
+    setAppData(prev => ({ ...prev, records: next }))
+    return true
+  }, [trySave])
+
   const handleAddRecord = useCallback((record) => {
     const newRecord = { id: uuidv4(), ...record }
-    setRecords(prev => {
-      const next = [...prev, newRecord].sort((a, b) => a.startDate.localeCompare(b.startDate))
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    return commitRecords(
+      [...records, newRecord].sort((a, b) => a.startDate.localeCompare(b.startDate))
+    )
+  }, [records, commitRecords])
 
   const handleUpdateRecord = useCallback((id, updates) => {
-    setRecords(prev => {
-      const next = prev
+    return commitRecords(
+      records
         .map(r => r.id === id ? { ...r, ...updates } : r)
         .sort((a, b) => a.startDate.localeCompare(b.startDate))
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    )
+  }, [records, commitRecords])
 
   const handleDeleteRecord = useCallback((id) => {
-    setRecords(prev => {
-      const next = prev.filter(r => r.id !== id)
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    return commitRecords(records.filter(r => r.id !== id))
+  }, [records, commitRecords])
 
   // ── Resignation reset ──────────────────────────────────────────────────────
 
@@ -81,8 +99,7 @@ export default function App() {
     // above) -- the point is for both localStorage keys to stay removed.
     // Doesn't touch the holiday cache: its storage keys use a different
     // prefix and a resignation reset has nothing to do with holiday data.
-    setSettings({ ...DEFAULT_SETTINGS, customRules: [] })
-    setRecords([])
+    setAppData({ settings: { ...DEFAULT_SETTINGS, customRules: [] }, records: [], issues: null })
     setPage('main')
   }, [])
 
@@ -92,12 +109,34 @@ export default function App() {
     clearAll()
     clearCache()
     setTheme('system')
-    setSettings({ ...DEFAULT_SETTINGS, customRules: [] })
-    setRecords([])
+    setAppData({ settings: { ...DEFAULT_SETTINGS, customRules: [] }, records: [], issues: null })
     setPage('main')
   }, [clearCache, setTheme])
 
+  // ── Restore from a backup file ──────────────────────────────────────────────
+
+  const handleRestore = useCallback((backup) => {
+    if (!trySave(() => saveAppData(backup.settings, backup.records))) return
+    setAppData({ settings: backup.settings, records: backup.records, issues: null })
+    setSyncVersion(v => v + 1)
+    setPage('main')
+  }, [trySave])
+
   // ── Render ──────────────────────────────────────────────────────────────────
+
+  if (issues) {
+    return (
+      <DataIssueScreen
+        issues={issues}
+        validRecordCount={records.length}
+        onContinue={() => {
+          saveAppData(settings, records)
+          setAppData({ settings, records, issues: null })
+        }}
+        onCleared={() => setAppData(loadAppData())}
+      />
+    )
+  }
 
   return (
     <div className="min-h-screen bg-page flex flex-col">
@@ -126,6 +165,20 @@ export default function App() {
             </NavButton>
           </nav>
         </div>
+        {/* Inside the sticky header so it is visible wherever the user scrolled. */}
+        {saveFailed && (
+          <div role="alert" className="bg-danger-subtle border-t border-danger-border">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-sm text-danger">
+              <p>儲存失敗，這次變更未儲存。請檢查瀏覽器的儲存空間與權限後再試一次。</p>
+              <button
+                onClick={() => setSaveFailed(false)}
+                className="shrink-0 px-2 py-1 font-medium rounded-md hover:underline"
+              >
+                關閉
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Page content */}
@@ -160,6 +213,7 @@ export default function App() {
             onSave={handleSaveSettings}
             onCancel={() => setPage('main')}
             onResign={handleResign}
+            onRestore={handleRestore}
             onClearHolidayCache={clearCache}
             onClearAllData={handleClearAllData}
           />

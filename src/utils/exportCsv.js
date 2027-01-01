@@ -2,8 +2,11 @@
  * exportCsv.js
  *
  * Builds a plain-text CSV backup of a user's settings/records/settlement for
- * download before a resignation reset. Not intended to be re-imported.
+ * download before a resignation reset. A report for people to
+ * read, not to be re-imported -- backup.js has the restorable JSON backup.
  */
+
+import { downloadFile } from './download.js'
 
 export function buildBackupCsv(settings, records, summary) {
   // Rule rows and the growth settings below export the raw stored values.
@@ -47,13 +50,6 @@ export function buildBackupCsv(settings, records, summary) {
 
 /** Triggers a browser download of `csvContent` as `filename`. */
 export function downloadCsv(filename, csvContent) {
-  const blob = new Blob(['﻿' + csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // The BOM makes Excel read the file as UTF-8.
+  downloadFile(filename, '\uFEFF' + csvContent, 'text/csv;charset=utf-8;');
 }
