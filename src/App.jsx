@@ -36,42 +36,61 @@ export default function App() {
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
 
+  // ── Saving ──────────────────────────────────────────────────────────────────
+
+  const [saveFailed, setSaveFailed] = useState(false)
+
+  // Storage can refuse a write (full or blocked). Every handler below saves
+  // first and only updates state if that worked, so the screen never shows a
+  // change that would be gone after a reload. Returns whether it was saved.
+  // Never call this inside a state updater: React would rethrow the error
+  // while rendering and take down the whole app.
+  const trySave = useCallback((write) => {
+    try {
+      write()
+    } catch {
+      setSaveFailed(true)
+      return false
+    }
+    setSaveFailed(false)
+    return true
+  }, [])
+
   // ── Settings ────────────────────────────────────────────────────────────────
 
   const handleSaveSettings = useCallback((newSettings) => {
+    if (!trySave(() => saveSettings(newSettings))) return
     setSettings(newSettings)
-    saveSettings(newSettings)
     setPage('main')
-  }, [])
+  }, [trySave])
 
   // ── Records ─────────────────────────────────────────────────────────────────
 
+  // Each returns whether the change was saved.
+  const commitRecords = useCallback((next) => {
+    if (!trySave(() => saveRecords(next))) return false
+    setRecords(next)
+    return true
+  }, [trySave])
+
   const handleAddRecord = useCallback((record) => {
     const newRecord = { id: uuidv4(), ...record }
-    setRecords(prev => {
-      const next = [...prev, newRecord].sort((a, b) => a.startDate.localeCompare(b.startDate))
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    return commitRecords(
+      [...records, newRecord].sort((a, b) => a.startDate.localeCompare(b.startDate))
+    )
+  }, [records, commitRecords])
 
   const handleUpdateRecord = useCallback((id, updates) => {
-    setRecords(prev => {
-      const next = prev
+    return commitRecords(
+      records
         .map(r => r.id === id ? { ...r, ...updates } : r)
         .sort((a, b) => a.startDate.localeCompare(b.startDate))
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    )
+  }, [records, commitRecords])
 
   const handleDeleteRecord = useCallback((id) => {
-    setRecords(prev => {
-      const next = prev.filter(r => r.id !== id)
-      saveRecords(next)
-      return next
-    })
-  }, [])
+    return commitRecords(records.filter(r => r.id !== id))
+  }, [records, commitRecords])
 
   // ── Resignation reset ──────────────────────────────────────────────────────
 
@@ -126,6 +145,20 @@ export default function App() {
             </NavButton>
           </nav>
         </div>
+        {/* Inside the sticky header so it is visible wherever the user scrolled. */}
+        {saveFailed && (
+          <div role="alert" className="bg-danger-subtle border-t border-danger-border">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-sm text-danger">
+              <p>儲存失敗，這次變更未儲存。請檢查瀏覽器的儲存空間與權限後再試一次。</p>
+              <button
+                onClick={() => setSaveFailed(false)}
+                className="shrink-0 px-2 py-1 font-medium rounded-md hover:underline"
+              >
+                關閉
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Page content */}

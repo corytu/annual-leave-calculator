@@ -55,12 +55,10 @@ export default function LeaveForm({
   function handleSubmit() {
     if (fieldWarnings.some(w => isBlocking(w.tier))) return // 純防禦，不依賴它當安全網
     const parsedDays = parseFloat(days)
-    if (isEditing) {
-      onUpdate(editingRecord.id, { startDate, days: parsedDays })
-    } else {
-      onAdd({ startDate, days: parsedDays })
-    }
-    resetForm()
+    const saved = isEditing
+      ? onUpdate(editingRecord.id, { startDate, days: parsedDays })
+      : onAdd({ startDate, days: parsedDays })
+    if (saved) resetForm() // otherwise keep the input so the user can retry
   }
 
   function resetForm() {
