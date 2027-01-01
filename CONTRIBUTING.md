@@ -42,7 +42,6 @@ npm run test:e2e        # 端對端測試
 
 `master` 分支設有分支保護規則，PR 需符合下列條件才能合併：
 
-- **審查核准**：至少需要 1 位審查者核准。核准後若再推送新的 commit，先前的核准會自動被撤銷，需重新取得核准
 - **討論串需全部解決**：PR 中所有審查留言的討論串都必須標示為已解決
 - **狀態檢查需全部通過，且分支需與 `master` 同步**：
   - `unit-and-e2e-test`（Vitest 單元測試 + Playwright 端對端測試）
@@ -52,9 +51,9 @@ npm run test:e2e        # 端對端測試
 - **程式碼掃描門檻**：CodeQL 掃描出 high 以上等級的安全性警示，或 error 等級的一般性警示，皆會擋下合併
 - **程式碼涵蓋率門檻**：由 Codecov 的 `codecov/patch` 檢查把關，針對 PR 修改行（範圍限 `src/utils/**`）的涵蓋率不得比 base commit 的涵蓋率低超過 3 個百分點（設定見 [`.github/codecov.yml`](.github/codecov.yml)）
 - **合併方式**：允許 Merge commit、Rebase 或 Squash merge
-- `master` 分支本身禁止刪除，也不允許 force-push
+- `master` 分支本身禁止刪除
 
-以上規則主要由 CI 與 GitHub 分支保護規則自動把關，一般貢獻者只需確保測試通過、回覆並解決審查討論串，並等待審查核准即可。
+以上規則主要由 CI 與 GitHub 分支保護規則自動把關，一般貢獻者只需確保測試通過、回覆並解決審查討論串。合併不要求審查核准，由維護者決定合併時機。
 
 ## 程式碼風格
 

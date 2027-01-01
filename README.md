@@ -139,7 +139,6 @@ npx playwright install --with-deps chromium
 
 歡迎回報問題或提出 Pull Request。`master` 分支設有分支保護規則，PR 需符合以下條件才能合併：
 
-- 至少 1 位審查者核准；核准後若再推送新的 commit，先前的核准會被撤銷，須重新取得核准
 - PR 中所有審查討論串（conversation thread）皆已標示為已解決
 - 狀態檢查全數通過：`unit-and-e2e-test`（單元測試 + 端對端測試）、`Analyze (javascript-typescript)`、`Analyze (actions)`（CodeQL 程式碼掃描）、`codecov/patch`（[Codecov](https://about.codecov.io/) 涵蓋率檢查），且分支需與 `master` 保持同步（strict 檢查）
 - PR 修改行的程式碼涵蓋率（範圍限 `src/utils/**`）不得比 base commit 的涵蓋率低超過 3 個百分點，由 Codecov 的 `codecov/patch` 檢查把關
