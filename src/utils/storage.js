@@ -80,6 +80,16 @@ export function saveRecords(records) {
   localStorage.setItem(KEYS.records, JSON.stringify(records));
 }
 
+// ─── Raw access ───────────────────────────────────────────────────────────────
+
+/** Stored text exactly as-is (null when absent). Throws if storage is blocked. */
+export function readRawAppData() {
+  return {
+    settings: localStorage.getItem(KEYS.settings),
+    records:  localStorage.getItem(KEYS.records),
+  };
+}
+
 // ─── Reset ────────────────────────────────────────────────────────────────────
 
 /** Removes both settings and records from localStorage entirely (resignation reset). */
