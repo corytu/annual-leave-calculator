@@ -1,14 +1,19 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
-  loadSettings,
+  loadAppData,
+  saveAppData,
+  sanitizeSettings,
+  sanitizeRecords,
   saveSettings,
-  loadRecords,
   saveRecords,
   clearAll,
   hasAnyAppData,
   affectedAppData,
   DEFAULT_SETTINGS,
 } from './storage.js'
+
+const loadSettings = () => loadAppData().settings
+const loadRecords = () => loadAppData().records
 
 // jsdom provides a working localStorage; just make sure each test starts clean.
 beforeEach(() => {
@@ -186,5 +191,118 @@ describe('affectedAppData', () => {
       const affected = affectedAppData(key)
       expect(affected.settings || affected.records).toBe(true)
     }
+  })
+})
+
+describe('sanitizeSettings', () => {
+  it.each([null, undefined, 'text', 3, [], { onboardDate: 20240101 }, { onboardDate: '2024-02-30' },
+    { onboardDate: '2024/01/01' }, { ruleType: 'other' }, { customRules: {} }, { customRules: [null] },
+  ])('rejects unusable settings: %j', (value) => {
+    expect(sanitizeSettings(value)).toBeNull()
+  })
+
+  it('keeps legacy settings that today\'s form would reject (#21, #45)', () => {
+    const rules = [{ id: 'a', months: 6, days: 1e23 }, { id: 'b', months: 12 }]
+    const result = sanitizeSettings({ onboardDate: '2020-01-01', ruleType: 'custom', customRules: rules })
+    expect(result.customRules).toEqual(rules)
+    expect(sanitizeSettings({ ruleType: 'custom', customRules: [] })).not.toBeNull()
+  })
+
+  it('fills in null fields with defaults', () => {
+    expect(sanitizeSettings({ onboardDate: null, customRules: null, customGrowth: null })).toEqual(DEFAULT_SETTINGS)
+  })
+})
+
+describe('sanitizeRecords', () => {
+  const valid = { id: 'r1', startDate: '2025-06-20', days: 2 }
+
+  it.each([null, undefined, {}, 'text'])('returns null when not a list: %j', (value) => {
+    expect(sanitizeRecords(value)).toBeNull()
+  })
+
+  it('keeps valid records and counts the unusable ones', () => {
+    const bad = [
+      null, 'x', [], {}, { id: 'a', days: 1 }, { id: 'b', startDate: '2025-02-30', days: 1 },
+      { id: 'c', startDate: '2025-06-20', days: '2' }, { id: 'd', startDate: '2025-06-20', days: 0 },
+      { id: 'e', startDate: '2025-06-20', days: null },
+    ]
+    expect(sanitizeRecords([...bad, valid])).toEqual({ records: [valid], skipped: bad.length })
+  })
+
+  it('keeps legacy day counts beyond what the form accepts today', () => {
+    const records = [{ ...valid, days: 1e6 }, { ...valid, id: 'r2', days: 0.3 }]
+    expect(sanitizeRecords(records)).toEqual({ records, skipped: 0 })
+  })
+
+  it('replaces missing and duplicate ids so each record can be edited on its own', () => {
+    const { records, skipped } = sanitizeRecords([valid, valid, { startDate: '2025-06-21', days: 1 }])
+    expect(skipped).toBe(0)
+    expect(records[0].id).toBe('r1')
+    expect(new Set(records.map(r => r.id)).size).toBe(3)
+    expect(records.every(r => typeof r.id === 'string' && r.id)).toBe(true)
+  })
+})
+
+describe('loadAppData', () => {
+  it('reports no issues for empty or valid storage', () => {
+    expect(loadAppData()).toEqual({ settings: DEFAULT_SETTINGS, records: [], issues: null })
+    saveRecords([{ id: 'r1', startDate: '2025-06-20', days: 2 }])
+    expect(loadAppData().issues).toBeNull()
+  })
+
+  it('reports what was left out without touching storage', () => {
+    const raw = JSON.stringify([null, { id: 'r1', startDate: '2025-06-20', days: 2 }])
+    localStorage.setItem('leaveCalculator_settings', '{broken')
+    localStorage.setItem('leaveCalculator_records', raw)
+    const { records, issues } = loadAppData()
+    expect(records).toHaveLength(1)
+    expect(issues).toEqual({ settingsUnreadable: true, recordsUnreadable: false, skippedRecords: 1 })
+    expect(localStorage.getItem('leaveCalculator_settings')).toBe('{broken')
+    expect(localStorage.getItem('leaveCalculator_records')).toBe(raw)
+  })
+
+  it('reports records that are not a list', () => {
+    localStorage.setItem('leaveCalculator_records', '{}')
+    expect(loadAppData().issues).toEqual({ settingsUnreadable: false, recordsUnreadable: true, skippedRecords: 0 })
+  })
+
+  it('starts empty without issues when storage itself is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError') })
+    expect(loadAppData()).toEqual({ settings: DEFAULT_SETTINGS, records: [], issues: null })
+  })
+})
+
+describe('saveAppData', () => {
+  const settings = { ...DEFAULT_SETTINGS, onboardDate: '2024-01-01' }
+  const records = [{ id: 'r1', startDate: '2025-06-20', days: 2 }]
+
+  function failWritesOnce(key) {
+    const original = Storage.prototype.setItem
+    let failed = false
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+      if (k === key && !failed) {
+        failed = true
+        throw new Error('QuotaExceededError')
+      }
+      original.call(this, k, v)
+    })
+  }
+
+  it('saves both', () => {
+    saveAppData(settings, records)
+    expect(loadAppData()).toEqual({ settings, records, issues: null })
+  })
+
+  it('restores the previous data when the second write fails', () => {
+    saveAppData(settings, records)
+    failWritesOnce('leaveCalculator_records')
+    expect(() => saveAppData({ ...settings, onboardDate: '2020-01-01' }, [])).toThrow('QuotaExceededError')
+    expect(loadAppData()).toEqual({ settings, records, issues: null })
+  })
+
+  it('leaves storage empty when a write fails and there was no previous data', () => {
+    failWritesOnce('leaveCalculator_records')
+    expect(() => saveAppData(settings, records)).toThrow('QuotaExceededError')
+    expect(hasAnyAppData()).toBe(false)
   })
 })

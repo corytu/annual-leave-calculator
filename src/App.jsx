@@ -2,14 +2,14 @@ import { useState, useCallback, useEffect } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import MainPage from './components/MainPage.jsx'
 import Settings from './components/Settings.jsx'
-import { loadSettings, saveSettings, loadRecords, saveRecords, clearAll, affectedAppData, DEFAULT_SETTINGS } from './utils/storage.js'
+import DataIssueScreen from './components/DataIssueScreen.jsx'
+import { loadAppData, saveAppData, saveSettings, saveRecords, clearAll, affectedAppData, DEFAULT_SETTINGS } from './utils/storage.js'
 import { useHolidayCache } from './hooks/useHolidayCache.js'
 import { useTheme } from './hooks/useTheme.js'
 
 export default function App() {
   const [page, setPage] = useState('main')
-  const [settings, setSettings] = useState(() => loadSettings())
-  const [records, setRecords] = useState(() => loadRecords())
+  const [{ settings, records, issues }, setAppData] = useState(loadAppData)
   const { cache: holidayCache, ensureYear, clearCache } = useHolidayCache()
   const { theme, setTheme } = useTheme()
 
@@ -28,8 +28,7 @@ export default function App() {
     function handleStorage(e) {
       const affected = affectedAppData(e.key)
       if (!affected.settings && !affected.records) return
-      if (affected.settings) setSettings(loadSettings())
-      if (affected.records) setRecords(loadRecords())
+      setAppData(loadAppData())
       setSyncVersion(v => v + 1)
     }
     window.addEventListener('storage', handleStorage)
@@ -60,7 +59,7 @@ export default function App() {
 
   const handleSaveSettings = useCallback((newSettings) => {
     if (!trySave(() => saveSettings(newSettings))) return
-    setSettings(newSettings)
+    setAppData(prev => ({ ...prev, settings: newSettings }))
     setPage('main')
   }, [trySave])
 
@@ -69,7 +68,7 @@ export default function App() {
   // Each returns whether the change was saved.
   const commitRecords = useCallback((next) => {
     if (!trySave(() => saveRecords(next))) return false
-    setRecords(next)
+    setAppData(prev => ({ ...prev, records: next }))
     return true
   }, [trySave])
 
@@ -100,8 +99,7 @@ export default function App() {
     // above) -- the point is for both localStorage keys to stay removed.
     // Doesn't touch the holiday cache: its storage keys use a different
     // prefix and a resignation reset has nothing to do with holiday data.
-    setSettings({ ...DEFAULT_SETTINGS, customRules: [] })
-    setRecords([])
+    setAppData({ settings: { ...DEFAULT_SETTINGS, customRules: [] }, records: [], issues: null })
     setPage('main')
   }, [])
 
@@ -111,12 +109,25 @@ export default function App() {
     clearAll()
     clearCache()
     setTheme('system')
-    setSettings({ ...DEFAULT_SETTINGS, customRules: [] })
-    setRecords([])
+    setAppData({ settings: { ...DEFAULT_SETTINGS, customRules: [] }, records: [], issues: null })
     setPage('main')
   }, [clearCache, setTheme])
 
   // ── Render ──────────────────────────────────────────────────────────────────
+
+  if (issues) {
+    return (
+      <DataIssueScreen
+        issues={issues}
+        validRecordCount={records.length}
+        onContinue={() => {
+          saveAppData(settings, records)
+          setAppData({ settings, records, issues: null })
+        }}
+        onCleared={() => setAppData(loadAppData())}
+      />
+    )
+  }
 
   return (
     <div className="min-h-screen bg-page flex flex-col">
